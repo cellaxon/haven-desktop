@@ -1,0 +1,75 @@
+[package]
+name = "haven-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+# 앱이라 crates.io에 올리지 않는다.
+publish = false
+
+[dependencies]
+wslc-core.workspace = true
+haven-fonts.workspace = true
+gpui-kit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# 트레이 이벤트(다른 스레드 처리기)를 GPUI 작업으로 넘긴다.
+async-channel.workspace = true
+# 앱 안 터미널: VT 해석·격자·ConPTY(Apache-2.0, Zed도 쓴다). serde 기능은 쓰지 않는다.
+alacritty_terminal = { version = "0.26", default-features = false }
+# 글자 너비(터미널 미리 보기). 터미널(alacritty)과 같은 판별을 쓰려고. 이미 그 의존성으로 들어와 있다.
+unicode-width = "0.2"
+# 자동 점검 모드의 스크린샷 PNG. GPUI가 이미 쓰는 판이다(automation 기능에서만).
+image = { version = "0.25", optional = true, default-features = false, features = ["png"] }
+
+[features]
+# 자동 점검 모드(`--automation`): haven-mcp가 띄워 화면을 읽고 조작한다. GPUI 시험 지원을 켜므로
+# 배포 빌드(Store, zip)에는 넣지 않는다. scripts/mcp-setup.ps1이 이 기능으로 따로 빌드한다.
+automation = ["gpui-kit/test-support", "dep:image"]
+
+[target.'cfg(windows)'.dependencies]
+# 단일 실행(뮤텍스)과 이미 떠 있는 창 앞으로 가져오기.
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    # 전송 창의 내 PC(드라이브 목록).
+    "Win32_Storage_FileSystem",
+    # 배포 경로 판별(MSIX 패키지 안에서 도는지).
+    "Win32_Storage_Packaging_Appx",
+    # 로그인 시 자동 시작(HKCU Run 키).
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    # 트레이 풍선 알림(Shell_NotifyIcon NIF_INFO).
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# 토스트 알림(WinRT). GPUI가 이미 쓰는 판(0.62)이라 새로 받는 것은 없다.
+windows = { version = "0.62", features = [
+    "Data_Xml_Dom",
+    "Foundation",
+    "UI_Notifications",
+    # Windows 10에서 묶이지 않은 앱의 알림이 보이려면 앱 ID가 든 시작 메뉴 바로가기가 있어야 한다.
+    "Win32_Storage_EnhancedStorage",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+
+# 알림 영역(트레이) 아이콘과 메뉴. 기본 기능(libappindicator)은 Linux용이라 끈다.
+tray-icon = { version = "0.26", default-features = false }
+
+[build-dependencies]
+# 아이콘·버전 정보 리소스. GPUI도 같은 crate로 매니페스트를 넣는다.
+embed-resource = "3"
+
+[dev-dependencies]
+# 헤드리스 창에서 클릭·키 입력을 보내는 UI 테스트용.
+gpui-kit = { workspace = true, features = ["test-support"] }
+async-channel.workspace = true
+
+[lints]
+workspace = true

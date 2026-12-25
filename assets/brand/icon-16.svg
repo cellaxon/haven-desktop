@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- 16px 픽셀 경계에 맞춘 바탕 & 테두리 -->
+  <rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#0B1120" stroke="#1E293B" stroke-width="1" />
+
+  <!-- 중앙 꽉 찬 3D 큐브 -->
+  <polygon points="8,2.5 13.5,5.6 8,8.7 2.5,5.6" fill="#7DD3FC" />
+  <polygon points="2.5,6.3 7.6,9.2 7.6,13.8 2.5,10.9" fill="#172033" />
+  <polygon points="13.5,6.3 8.4,9.2 8.4,13.8 13.5,10.9" fill="#0284C7" />
+
+  <!-- 선명한 꺾쇠 (>) -->
+  <path d="M 4.1 8.3 L 6.2 10.1 L 4.1 11" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

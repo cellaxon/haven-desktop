@@ -1,0 +1,8 @@
+# C 런타임(vcruntime140.dll)을 정적으로 링크한다. 동적으로 두면 VC++ 재배포 패키지가 없는
+# PC에서 "DLL을 찾을 수 없음"으로 시작조차 못 한다. 실행 파일 하나만 복사해도 돌게 하려는 것.
+# 테스트와 배포 빌드가 같은 설정을 쓰도록 프로필이 아니라 타깃에 둔다.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

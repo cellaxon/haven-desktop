@@ -1,0 +1,35 @@
+[package]
+name = "wslc-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+description = "wslc CLI 래퍼: UI와 무관한 모델과 명령 실행"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+async-channel.workspace = true
+# Compose 파일(YAML) 읽기. 앵커·병합 키(<<)를 지원한다.
+serde_yaml_ng = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    # 화면 언어(Windows 표시 언어).
+    "Win32_Globalization",
+    "Win32_Security",
+    # 세션 디스크 파일 크기와 드라이브 남은 공간.
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    # 파일 수정 시각을 이 PC의 시간대로.
+    "Win32_System_Time",
+    # 이미지 새 버전 확인(레지스트리 조회). Windows 프록시·인증서를 따른다.
+    "Win32_Networking_WinHttp",
+] }
+
+[lints]
+workspace = true

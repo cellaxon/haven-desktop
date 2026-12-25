@@ -1,0 +1,14 @@
+flowchart LR
+  app["Haven Desktop<br/>(this app)"]
+  subgraph win["Windows"]
+    app
+    browser["Browser, other programs"]
+  end
+  subgraph wsl["WSL (Linux inside Windows)"]
+    wslc["wslc"] --> c1["Container"]
+    wslc --> c2["Container"]
+    docker["Docker Engine<br/>(distribution, optional)"] --> c3["Container"]
+  end
+  app -- "sends commands" --> wslc
+  app -- "sends commands" --> docker
+  browser -- "connects through a port" --> c1

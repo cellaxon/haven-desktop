@@ -1,0 +1,47 @@
+[workspace]
+resolver = "2"
+members = ["crates/wslc-core", "crates/haven-desktop", "crates/haven-fonts", "crates/haven-mcp"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# 우리 코드만 MIT다(LICENSE). 의존성·글꼴·테마는 각자의 라이선스를 따른다(README의 License).
+license = "MIT"
+repository = "https://github.com/cellaxon/haven-desktop"
+authors = ["CELLAXON Inc."]
+
+[workspace.dependencies]
+wslc-core = { path = "crates/wslc-core" }
+haven-fonts = { path = "crates/haven-fonts" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+async-channel = "2"
+windows-sys = "0.61"
+# GPUI Kit(구 gpui-component). GPUI 버전은 이 crate가 고정한다.
+# 업그레이드는 의도적으로만 한다 (Cargo.lock 커밋).
+gpui-kit = "=1.1.0"
+
+# 배포 코드에서 앱을 멈추게 하는 호출을 막는다. 오류는 Result로 돌려 화면·로그에 알린다.
+# 시험 코드(#[cfg(test)], tests/)는 clippy.toml에서 허용한다. 범위·인덱스는 길이를 확인한 곳이
+# 많아 일괄로 막지 않고, 외부 값(API가 돌려준 길이, 비동기 뒤의 번호)일 때 get()을 쓴다.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+unreachable = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[profile.dev]
+# GPUI는 최적화 없이 매우 느리므로 의존성만 최적화한다.
+opt-level = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+# thin LTO는 크기·속도 이득 대부분을 얻으면서 fat LTO보다 훨씬 빨리 빌드된다.
+lto = "thin"
+# 배포 파일에서 기호를 빼 크기를 줄인다. 충돌 분석용 PDB는 따로 남는다.
+strip = "symbols"
+debug = "line-tables-only"

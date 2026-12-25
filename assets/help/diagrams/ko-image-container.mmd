@@ -1,0 +1,6 @@
+flowchart LR
+  hub["레지스트리<br/>(Docker Hub 등)"] -- "받기" --> img["이미지<br/>(설계도)"]
+  img -- "실행" --> c1["컨테이너 A"]
+  img -- "실행" --> c2["컨테이너 B"]
+  vol[("볼륨<br/>(데이터 보관함)")] -. "연결" .- c1
+  c1 -- "포트 8080 → 80" --> pc["Windows의<br/>localhost:8080"]

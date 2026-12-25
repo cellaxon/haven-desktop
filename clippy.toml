@@ -1,0 +1,4 @@
+# 시험 코드는 실패하면 멈추는 것이 맞다(Cargo.toml의 [workspace.lints.clippy] 참고).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

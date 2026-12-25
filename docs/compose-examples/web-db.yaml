@@ -1,0 +1,42 @@
+# A web server in front of a database: the web container starts once the database is healthy.
+# The site folder next to this file is served at http://localhost:8080.
+name: web-db
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      retries: 5
+    networks: [backend]
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+
+  # Optional database admin page at http://localhost:8081. Turn on the "tools" profile to start it.
+  adminer:
+    image: adminer:4
+    profiles: [tools]
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on: [db]
+    networks: [backend]
+
+networks:
+  backend:
+
+volumes:
+  dbdata:

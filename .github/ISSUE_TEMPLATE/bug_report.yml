@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Security problems go through SECURITY.md, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App version and install type
+      description: Shown on the System page, under Diagnostics (for example "0.1.0 · zip").
+    validations:
+      required: true
+  - type: input
+    id: wslc
+    attributes:
+      label: wslc version
+      description: Output of `wslc --version`, or the System page.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: For example "Windows 11 24H2 (10.0.26100)".
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Diagnostic log
+      description: |
+        System page → Open log. Paste the relevant part. The log masks passwords and environment
+        variable values, but check it for paths or names you'd rather not share first.
+      render: text

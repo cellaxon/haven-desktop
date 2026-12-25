@@ -1,0 +1,14 @@
+flowchart LR
+  app["Haven Desktop<br/>(이 앱)"]
+  subgraph win["Windows"]
+    app
+    browser["브라우저·다른 프로그램"]
+  end
+  subgraph wsl["WSL (Windows 안의 리눅스)"]
+    wslc["wslc"] --> c1["컨테이너"]
+    wslc --> c2["컨테이너"]
+    docker["Docker Engine<br/>(배포판, 선택)"] --> c3["컨테이너"]
+  end
+  app -- "명령 전달" --> wslc
+  app -- "명령 전달" --> docker
+  browser -- "포트로 접속" --> c1

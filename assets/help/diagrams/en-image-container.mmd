@@ -1,0 +1,6 @@
+flowchart LR
+  hub["Registry<br/>(Docker Hub, ...)"] -- "pull" --> img["Image<br/>(blueprint)"]
+  img -- "run" --> c1["Container A"]
+  img -- "run" --> c2["Container B"]
+  vol[("Volume<br/>(data box)")] -. "mounted" .- c1
+  c1 -- "port 8080 → 80" --> pc["localhost:8080<br/>on Windows"]

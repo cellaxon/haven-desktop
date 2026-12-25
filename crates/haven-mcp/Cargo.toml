@@ -1,0 +1,15 @@
+[package]
+name = "haven-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+description = "Haven Desktop 자동 점검용 MCP 서버(stdio). 앱을 --automation으로 띄워 화면을 읽고 조작한다"
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

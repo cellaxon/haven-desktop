@@ -1,0 +1,10 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Running: run
+  Paused: Paused
+  Stopped: Stopped
+  Running --> Paused: pause
+  Paused --> Running: resume
+  Running --> Stopped: stop / program ends
+  Stopped --> Running: start
+  Stopped --> [*]: remove

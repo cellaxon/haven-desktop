@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX 패키지 매니페스트 틀. scripts/package-msix.ps1이 {{...}} 자리를 채운다.
+  Identity의 Name·Publisher는 Store 등록 뒤 Partner Center가 알려 주는 값으로 바꾼다.
+  그 전에는 로컬 시험용 임시 값을 쓴다.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap desktop">
+
+  <Identity
+    Name="{{IdentityName}}"
+    Publisher="{{Publisher}}"
+    Version="{{Version}}"
+    ProcessorArchitecture="{{Arch}}" />
+
+  <Properties>
+    <DisplayName>{{DisplayName}}</DisplayName>
+    <PublisherDisplayName>{{PublisherDisplayName}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <!-- wslc가 도는 WSL 2.x의 최소 Windows 버전에 맞춘다. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="ko-KR" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="haven-desktop.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="{{DisplayName}}"
+        Description="Unofficial desktop app for the wslc CLI. Not affiliated with Microsoft."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- 로그인 때 자동 시작. 기본은 꺼짐이고 Windows 설정의 "시작 앱"에서 켠다.
+             패키지 앱이 HKCU Run 키에 쓰면 가상화되어 듣지 않으므로 이 방법을 쓴다. -->
+        <desktop:Extension Category="windows.startupTask" Executable="haven-desktop.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="HavenDesktopStartup" Enabled="false" DisplayName="{{DisplayName}}" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- 일반 Win32 앱으로 돈다(wslc 실행, 콘솔 창 띄우기). Store 제출 때 사유를 적어야 한다. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

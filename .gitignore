@@ -1,0 +1,5 @@
+/target
+# 작업 계획 문서는 로컬에만 둔다.
+/docs/plan/
+# 이 PC의 절대 경로가 들어간다(scripts/mcp-setup.ps1이 만든다).
+/.mcp.json
