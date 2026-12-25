@@ -549,6 +549,33 @@ fn screenshots() {
                     })
                     .ok();
                     wait(200).await;
+                    // 배포판의 `docker compose`로 올릴 때: 파일 전체를 적용한다는 안내와 권한을 넓히는 설정.
+                    let docker_file = compose_dir.join("compose.docker.yaml");
+                    std::fs::write(
+                        &docker_file,
+                        "include: monitoring.yaml\nservices:\n  web:\n    image: nginx:1.27\n    ports: [\"8080:80\"]\n    privileged: true\n    read_only: true\n    volumes: [./site:/usr/share/nginx/html, /var/run/docker.sock:/var/run/docker.sock]\n  db:\n    image: postgres:16-alpine\n    cap_add: [SYS_ADMIN]\n    volumes: [data:/var/lib/postgresql/data]\nvolumes:\n  data:\n",
+                    )
+                    .ok();
+                    cx.update_window(main, |_, window, cx| {
+                        let store = workspace.read(cx).containers.read(cx).store.clone();
+                        crate::compose_view::open_file(store, docker_file.clone(), window, cx);
+                    })
+                    .ok();
+                    wait(900).await;
+                    cx.update_window(main, |_, window, cx| {
+                        use gpui_kit::test::TestWindowExt as _;
+                        let docker = crate::engines::choice_id("compose", Some(DOCKER_DISTRO));
+                        window.within("dialog").click(docker, cx);
+                    })
+                    .ok();
+                    wait(300).await;
+                    save(cx, main, &dir, &format!("{theme}-compose-docker"));
+                    cx.update_window(main, |_, window, cx| {
+                        use gpui_kit::component::WindowExt as _;
+                        window.close_dialog(cx);
+                    })
+                    .ok();
+                    wait(200).await;
                     // 파일 전송 화면: 본보기 항목 세 개(완료·진행 중·실패). 실패한 것을 골라 상세를 보인다.
                     cx.update_window(main, |_, window, cx| {
                         use wslc_core::transfers::{Direction, Replace, TransferItem, TransferKind};

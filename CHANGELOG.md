@@ -88,7 +88,8 @@ environment variables are still read.
     distribution's name, and the same actions work on them.
   - "Create in" picks the engine for pulls, builds, new volumes and networks, and Compose. Compose
     projects there use the distribution's `docker compose`, with its progress shown as it
-    runs and a Stop button.
+    runs and a Stop button. The preview says that `docker compose` applies the whole file and names
+    the settings that widen privileges or access, such as `privileged` and `include`.
   - Pruning and cleanup only touch `wslc`. Docker Desktop isn't supported.
 - **Title bar**: every window draws its own title bar in the theme colors, so the top of the
   window matches the rest of it (as in VS Code). Minimize, maximize, close and dragging work as

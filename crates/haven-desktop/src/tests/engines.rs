@@ -318,3 +318,58 @@ fn docker_compose_up_shows_progress_and_can_be_stopped(cx: &mut TestAppContext) 
     });
     std::fs::remove_dir_all(dir.parent().unwrap()).ok();
 }
+
+/// Docker Engine을 고르면 "무시합니다" 대신 `docker compose`가 적용한다고 알리고, 권한을 넓히는
+/// 설정을 따로 보인다. wslc를 고르면 원래 경고만 보인다.
+#[gpui_kit::test]
+fn compose_preview_says_what_docker_compose_applies(cx: &mut TestAppContext) {
+    use crate::compose_view::{
+        ComposeView, COMPOSE_ENGINE_NOTE_ID, COMPOSE_WARNINGS_ID, COMPOSE_WIDENING_ID,
+    };
+    let (_wslc, _docker, multi) = engines();
+    cx.update(|cx| crate::engines::install(multi.clone(), cx));
+    let (_list, store) = mount_list(multi, cx);
+    let open = |text: &str, cx: &mut TestAppContext| {
+        let file = std::path::Path::new(r"F:\work\shop\compose.yaml");
+        let dir = std::path::Path::new(r"F:\work\shop");
+        let plan = wslc_core::compose::parse(text, file, dir, &Default::default()).unwrap();
+        let store = store.clone();
+        let opened = crate::tests::opened(cx, |cx| {
+            gpui_kit::open_window(test_window_options(), cx, |_, cx| {
+                cx.new(|_| ComposeView::new(store, plan))
+            })
+        });
+        cx.run_until_parked();
+        opened
+    };
+    // 위에서부터 (안내, 넓히는 설정, 경고)가 보이는지.
+    let shown = |window: AnyWindowHandle, cx: &mut TestAppContext| {
+        cx.update_window(window, |_, window, cx| {
+            window.render_frame(cx);
+            [
+                COMPOSE_ENGINE_NOTE_ID,
+                COMPOSE_WIDENING_ID,
+                COMPOSE_WARNINGS_ID,
+            ]
+            .map(|id| window.try_find(id).is_some())
+        })
+        .unwrap()
+    };
+
+    let (window, view) = open(
+        "include: extra.yaml\nservices:\n  web:\n    image: nginx:1.27\n    privileged: true\n",
+        cx,
+    );
+    assert_eq!(shown(window, cx), [false, false, true]);
+    view.update(cx, |v, cx| v.set_target(Some(D.to_string()), cx));
+    // 여기서는 모두 넓히는 설정이라 보통 알림은 없다("무시합니다"가 남아 있지 않다).
+    assert_eq!(shown(window, cx), [true, true, false]);
+
+    // 넓히는 설정이 없으면 안내와 보통 알림만.
+    let (window, view) = open(
+        "services:\n  web:\n    image: nginx:1.27\n    read_only: true\n",
+        cx,
+    );
+    view.update(cx, |v, cx| v.set_target(Some(D.to_string()), cx));
+    assert_eq!(shown(window, cx), [true, false, true]);
+}

@@ -45,7 +45,9 @@ Docker대로 동작합니다.
 - **Compose.** Haven Desktop이 Compose 파일을 직접 읽어 `wslc` 명령을 차례로 실행합니다.
   이미지, 포트, 볼륨, 서비스 이름 별칭이 붙는 네트워크, 조건이 있는 `depends_on`, 상태 검사,
   프로필, `.env` 치환, `build:`(context, dockerfile, args, target)를 지원합니다. 옮기지 못하는
-  키(`deploy`, `secrets`, `configs` 등)는 미리 보기에 경고로 나옵니다. 컨테이너에 표준 Compose
+  키(`deploy`, `secrets`, `configs` 등)는 미리 보기에 경고로 나옵니다. "만들 곳"에서 Docker 엔진을
+  고르면 그 배포판의 `docker compose`가 파일 전체를 적용하며, 권한이나 접근 범위를 넓히는 설정은
+  미리 보기에 이름을 적어 보입니다. 컨테이너에 표준 Compose
   라벨을 붙이므로 프로젝트별로 묶여 보입니다.
 - **일부 명령은 세션의 Docker 엔진으로.** `wslc`에는 일시 중지, 프로세스(`top`), 바뀐
   파일(`diff`), 이미지로 만들기(`commit`), 이미지 기록, 제한 바꾸기(`update`) 명령이 없습니다.

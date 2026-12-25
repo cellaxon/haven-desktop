@@ -47,7 +47,8 @@ about `wslc`; Docker objects behave like Docker.
   images, ports, volumes, networks with service-name aliases, `depends_on` with conditions,
   health checks, profiles, `.env` interpolation and `build:` (context, dockerfile, args, target).
   Keys it can't map (for example `deploy`, `secrets`, `configs`) are listed as warnings in the
-  preview. Containers get the standard Compose labels, so they group by project.
+  preview. With a Docker engine picked under "Create in", that distribution's `docker compose` applies
+  the whole file instead, and the preview names settings that widen privileges or access. Containers get the standard Compose labels, so they group by project.
 - **Some commands go through the session's Docker engine.** `wslc` has no command for pause,
   processes (`top`), changed files (`diff`), commit, image history or changing limits (`update`).
   Haven Desktop runs these with `wslc system session run docker …`, which works because the

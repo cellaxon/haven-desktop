@@ -47,3 +47,5 @@ Buttons at the top:
 **Compose** at the top lets you pick a Compose file (`compose.yaml`), shows what will be created, then brings it all up. Use it for containers that belong together, such as a website and its database. While it's bringing things up, **Stop** halts it; what was created so far is kept, and bringing up again skips finished parts.
 
 If you turned on Docker Engine, you can pick that distribution under **Create in** to bring the project up with its own `docker compose`. The dialog then shows image pulls and container creation as they happen, and **Stop** halts it. Images pulled and containers created so far are kept; bringing up again finishes the rest.
+
+In that case `docker compose` applies the whole file, including settings the preview doesn't show. Settings that give containers more privileges or access, such as `privileged` or `include`, are listed in a red box. Check them if the file came from someone else.

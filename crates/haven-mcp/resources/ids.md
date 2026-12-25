@@ -42,7 +42,7 @@ doubt. A test in `haven-desktop` checks that every id here still exists in the c
 - Save as image: `commit-name`, `commit-message`, `commit-submit`. Limits: `limits-memory`,
   `limits-cpus`, `limits-submit`
 - Compose window: `compose-view`, `compose-up`, `compose-close`, `compose-rebuild`, `compose-retry`,
-  `compose-warnings`, `compose-profile-<name>`, `compose-step-<n>`
+  `compose-warnings`, `compose-engine-note`, `compose-widening` (Docker engine only), `compose-profile-<name>`, `compose-step-<n>`
 
 ## Run dialog (from an image's run button)
 

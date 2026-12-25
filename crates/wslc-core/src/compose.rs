@@ -9,7 +9,8 @@
 //! 이미지를 먼저 만든다.
 //!
 //! 지원하지 않는 키는 적용하지 않고 경고로 알린다(무엇이 빠졌는지 사용자가 알도록). 배포판의
-//! `docker compose`로 올릴 때는 이 계획 대신 파일이 그대로 쓰이므로 앱이 이 경고를 보이지 않는다.
+//! `docker compose`로 올릴 때는 이 계획 대신 파일이 그대로 쓰여 그런 키도 적용된다. 그때 보일 알림은
+//! [`DockerNotices`]에 따로 모은다.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -41,10 +42,21 @@ pub struct ComposePlan {
     pub services: Vec<ServicePlan>,
     /// 지원하지 않아 빼거나 바꾼 것들.
     pub warnings: Vec<String>,
+    /// 배포판의 `docker compose`로 올릴 때 `warnings` 대신 보일 것.
+    pub docker: DockerNotices,
     /// 파일에 있는 프로필 → 그 프로필의 서비스들. 켜지 않은 프로필의 서비스는 `services`에 없다.
     pub profiles: BTreeMap<String, Vec<String>>,
     /// 이번에 켠 프로필.
     pub active_profiles: Vec<String>,
+}
+
+/// 배포판의 `docker compose`로 올릴 때 알릴 것. `docker compose`가 파일을 직접 읽으므로 앱이 모르는
+/// 키도 적용된다. 분류는 Haven for VS Code의 `src/extension/compose.ts`와 맞춘다.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DockerNotices {
+    pub warnings: Vec<String>,
+    /// 컨테이너의 권한이나 접근 범위를 넓히는 설정(`서비스 web: privileged: true`).
+    pub widening: Vec<String>,
 }
 
 /// 다른 서비스를 기다리는 조건(`depends_on`의 `condition`).
@@ -95,6 +107,8 @@ pub struct ServicePlan {
     pub networks: Vec<String>,
     /// Windows 쪽 바인드 원본. 남이 준 파일이면 어떤 폴더가 열리는지 보여 준다.
     pub binds: Vec<String>,
+    /// `docker compose`가 여는 바인드 원본. `/`나 `~`로 시작하면 배포판의 경로이므로 적힌 그대로 둔다.
+    pub docker_binds: Vec<String>,
     /// 주의할 설정(호스트 네트워크, cap_add 등).
     pub notes: Vec<String>,
     /// `build:`가 있으면 이미지를 만드는 양식(태그는 `image`).
@@ -150,6 +164,10 @@ pub fn load_with(
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
     let mut vars = read_dotenv(&dir.join(".env"));
+    let dotenv_profiles = vars
+        .get("COMPOSE_PROFILES")
+        .map(|p| p.trim().to_string())
+        .unwrap_or_default();
     vars.extend(env.iter().map(|(k, v)| (k.clone(), v.clone())));
     let profiles: Vec<String> = match &options.profiles {
         Some(profiles) => profiles.clone(),
@@ -164,7 +182,15 @@ pub fn load_with(
             })
             .unwrap_or_default(),
     };
-    parse_with(&text, file, &dir, &vars, &profiles, options.full_restart)
+    let mut plan = parse_with(&text, file, &dir, &vars, &profiles, options.full_restart)?;
+    // `docker compose`는 --profile이 하나도 없으면 .env의 COMPOSE_PROFILES를 켠다.
+    if plan.active_profiles.is_empty() && !dotenv_profiles.is_empty() {
+        plan.docker.widening.push(crate::tr!(
+            ".env의 COMPOSE_PROFILES: {dotenv_profiles} (여기서 모두 꺼도 이 프로필의 서비스가 함께 올라갑니다)",
+            "COMPOSE_PROFILES in .env: {dotenv_profiles} (services in these profiles are brought up even if you turn them all off here)"
+        ));
+    }
+    Ok(plan)
 }
 
 /// `.env` 파일(`KEY=VALUE`, `#` 주석, 따옴표)을 읽는다. 없으면 빈 것.
@@ -463,22 +489,155 @@ struct Ctx<'a> {
     /// 치환에 쓴 변수(값 없는 `environment` 항목을 채울 때도 쓴다).
     vars: &'a HashMap<String, String>,
     warnings: &'a mut Vec<String>,
+    docker: &'a mut DockerNotices,
     /// 이번에 올릴 서비스(꺼진 프로필의 것은 빠진다). `required: false` 의존을 거르는 데 쓴다.
     available: &'a HashSet<String>,
     /// [`LoadOptions::full_restart`].
     full_restart: bool,
 }
 
-impl Ctx<'_> {
-    fn warn(&mut self, message: String) {
-        if !self.warnings.contains(&message) {
-            self.warnings.push(message);
+fn add_once(list: &mut Vec<String>, message: String) {
+    if !list.contains(&message) {
+        list.push(message);
+    }
+}
+
+/// 미리 보기가 읽지 않지만 `docker compose`는 적용하는 키의 알림.
+fn applied_by_docker(ko: String, en: String) -> String {
+    crate::tr!(
+        "{ko}는 이 미리 보기에는 나오지 않지만 Docker Compose가 적용합니다.",
+        "{en} isn't shown in this preview, but Docker Compose applies it."
+    )
+}
+
+/// 값이 켜져 있는가(비었거나 `false`면 아니다. 변수로 채우면 글자 "false"가 된다).
+fn is_set(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Sequence(items) => !items.is_empty(),
+        v => as_str(v).as_deref() != Some("false"),
+    }
+}
+
+/// `key: 값`. 값이 글자나 글자 목록이 아니면 이름만.
+fn shown_setting(key: &str, value: &Value) -> String {
+    let text: String = string_list(Some(value))
+        .join(", ")
+        .chars()
+        .take(200)
+        .collect();
+    if text.is_empty() {
+        key.to_string()
+    } else {
+        format!("{key}: {text}")
+    }
+}
+
+/// 서비스 키 하나가 컨테이너의 권한이나 접근 범위를 넓히면 화면에 보일 글.
+fn widening_setting(key: &str, value: &Value) -> Option<String> {
+    if !is_set(value) {
+        return None;
+    }
+    let shown = || Some(shown_setting(key, value));
+    match key {
+        "privileged"
+        | "cap_add"
+        | "devices"
+        | "device_cgroup_rules"
+        | "gpus"
+        | "volumes_from"
+        | "extends"
+        | "provider"
+        | "use_api_socket"
+        | "post_start"
+        | "pre_stop"
+        | "credential_spec" => shown(),
+        // 호스트나 다른 컨테이너의 것을 함께 쓸 때만.
+        "network_mode" | "pid" | "ipc" | "uts" | "cgroup" | "userns_mode" => {
+            let text = as_str(value)?;
+            let shared =
+                text == "host" || text.starts_with("container:") || text.starts_with("service:");
+            shared.then(shown).flatten()
         }
+        "security_opt" => string_list(Some(value))
+            .iter()
+            .any(|o| !o.starts_with("no-new-privileges"))
+            .then(shown)
+            .flatten(),
+        "deploy" => {
+            let devices = value
+                .as_mapping()
+                .and_then(|m| get(m, "resources")?.as_mapping())
+                .and_then(|m| get(m, "reservations")?.as_mapping())
+                .and_then(|m| get(m, "devices"))?;
+            is_set(devices).then(|| "deploy.resources.reservations.devices".to_string())
+        }
+        _ => None,
+    }
+}
+
+/// [`widening_setting`]과 같고, `build:` 안의 키.
+fn widening_build_setting(key: &str, value: &Value) -> Option<String> {
+    if !is_set(value) {
+        return None;
+    }
+    match key {
+        "network" => {
+            (as_str(value).as_deref() == Some("host")).then(|| "build.network: host".to_string())
+        }
+        "privileged" | "entitlements" | "ssh" | "secrets" => {
+            Some(shown_setting(&format!("build.{key}"), value))
+        }
+        _ => None,
+    }
+}
+
+impl Ctx<'_> {
+    /// wslc로 올릴 때만 맞는 경고. `docker compose`로 올릴 때도 알릴 것이 있으면
+    /// [`Ctx::warn_docker`]를 함께 부른다.
+    fn warn(&mut self, message: String) {
+        add_once(self.warnings, message);
+    }
+
+    fn warn_docker(&mut self, message: String) {
+        add_once(&mut self.docker.warnings, message);
+    }
+
+    fn widen(&mut self, service: &str, setting: &str) {
+        add_once(
+            &mut self.docker.widening,
+            crate::tr!(
+                "서비스 {service}: {setting}",
+                "Service {service}: {setting}"
+            ),
+        );
     }
 
     /// 바인드 마운트 원본을 절대 경로로. Linux 경로(`/…`)는 Windows에 없을 수 있어 경고한다.
-    fn bind_source(&mut self, service: &str, raw: &str, binds: &mut Vec<String>) -> String {
+    fn bind_source(
+        &mut self,
+        service: &str,
+        raw: &str,
+        binds: &mut Vec<String>,
+        docker_binds: &mut Vec<String>,
+    ) -> String {
         let resolved = resolve_host_path(self.dir, raw);
+        if raw.starts_with(['/', '~']) {
+            docker_binds.push(raw.to_string());
+            let opens = crate::tr!(
+                "배포판의 {raw}을(를) 컨테이너에 엽니다",
+                "opens the distribution's {raw} to the container"
+            );
+            self.widen(service, &opens);
+        } else {
+            docker_binds.push(resolved.clone());
+            if is_drive_path(raw) {
+                self.warn_docker(crate::tr!(
+                    "서비스 {service}: 배포판의 Docker Compose는 Windows 경로 {raw}을(를) 그 폴더로 읽지 못합니다. 상대 경로나 /mnt/… 경로로 적어 주세요.",
+                    "Service {service}: Docker Compose in a distribution doesn't read the Windows path {raw} as that folder. Use a relative path or a /mnt/… path."
+                ));
+            }
+        }
         if raw.starts_with('/') {
             self.warn(crate::tr!(
                 "서비스 {service}의 바인드 원본 {raw}은(는) Linux 경로라 Windows에 없을 수 있습니다.",
@@ -572,14 +731,17 @@ fn parse_with(
     };
 
     let mut warnings = Vec::new();
+    let mut docker = DockerNotices::default();
     missing.sort();
     missing.dedup();
     if !missing.is_empty() {
         let names = missing.join(", ");
-        warnings.push(crate::tr!(
+        let message = crate::tr!(
             "값이 없는 변수를 빈 글자로 바꿨습니다: {names}",
             "These variables had no value and became empty: {names}"
-        ));
+        );
+        docker.warnings.push(message.clone());
+        warnings.push(message);
     }
 
     let raw_project = get(&root, "name")
@@ -595,10 +757,33 @@ fn parse_with(
     }
 
     for key in ["secrets", "configs", "include"] {
-        if get(&root, key).is_some() {
-            warnings.push(crate::tr!(
-                "최상위 '{key}'는 지원하지 않아 무시합니다.",
-                "Top-level '{key}' isn't supported and is ignored."
+        let Some(value) = get(&root, key) else {
+            continue;
+        };
+        warnings.push(crate::tr!(
+            "최상위 '{key}'는 지원하지 않아 무시합니다.",
+            "Top-level '{key}' isn't supported and is ignored."
+        ));
+        if key == "include" {
+            let one = std::slice::from_ref(value);
+            let files = value
+                .as_sequence()
+                .map_or(one, Vec::as_slice)
+                .iter()
+                .flat_map(|item| match item.as_mapping() {
+                    Some(map) => string_list(get(map, "path")),
+                    None => string_list(Some(item)),
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            docker.widening.push(crate::tr!(
+                "include: {files} (이 파일의 서비스와 폴더는 이 미리 보기에 나오지 않지만 Docker Compose가 적용합니다)",
+                "include: {files} (its services and folders aren't shown in this preview, but Docker Compose applies them)"
+            ));
+        } else {
+            docker.warnings.push(applied_by_docker(
+                format!("최상위 '{key}'"),
+                format!("Top-level '{key}'"),
             ));
         }
     }
@@ -641,6 +826,17 @@ fn parse_with(
                 args
             };
             check_not_option("volume name", &name)?;
+            // 볼륨이 배포판의 폴더나 장치를 가리킬 수 있다(`driver_opts: { o: bind, device: /srv }`).
+            if let Some(device) = def
+                .and_then(|d| get(d, "driver_opts")?.as_mapping())
+                .and_then(|o| get(o, "device"))
+                .and_then(as_str)
+            {
+                docker.widening.push(crate::tr!(
+                    "볼륨 {key}: driver_opts.device: {device}",
+                    "Volume {key}: driver_opts.device: {device}"
+                ));
+            }
             volume_names.insert(key, name.clone());
             volumes.push(VolumePlan {
                 name,
@@ -755,10 +951,12 @@ fn parse_with(
                     .find(|(n, _, _)| *n == dep)
                     .map(|(_, _, p)| p.join(", "))
                     .unwrap_or_default();
-                warnings.push(crate::tr!(
+                let message = crate::tr!(
                     "{dep}은(는) 꺼진 프로필({p})에 있지만 {by}이(가) 기대고 있어 함께 올립니다.",
                     "{dep} is in a profile that's off ({p}), but {by} depends on it, so it's brought up too."
-                ));
+                );
+                docker.warnings.push(message.clone());
+                warnings.push(message);
             }
         }
     }
@@ -770,6 +968,7 @@ fn parse_with(
             network_names: &network_names,
             vars,
             warnings: &mut warnings,
+            docker: &mut docker,
             available: &available,
             full_restart,
         };
@@ -812,7 +1011,7 @@ fn parse_with(
         );
     }
 
-    let services = order_services(services, &mut warnings)?;
+    let services = order_services(services, &mut warnings, &mut docker)?;
     let mut active_profiles: Vec<String> = active
         .iter()
         .filter(|p| profiles.contains_key(*p))
@@ -827,6 +1026,7 @@ fn parse_with(
         volumes,
         services,
         warnings,
+        docker,
         profiles,
         active_profiles,
     })
@@ -855,15 +1055,18 @@ fn dependency_names(def: &Mapping) -> Vec<(String, bool)> {
 fn order_services(
     mut services: BTreeMap<String, ServicePlan>,
     warnings: &mut Vec<String>,
+    docker: &mut DockerNotices,
 ) -> Result<Vec<ServicePlan>, ComposeError> {
     for plan in services.values() {
         for (dep, wait) in &plan.waits {
             if *wait == Wait::Healthy && services.get(dep).is_some_and(|d| !d.has_healthcheck) {
-                warnings.push(crate::tr!(
+                let message = crate::tr!(
                     "{}은(는) {dep}이(가) 정상(healthy)이 되기를 기다리지만 {dep}에 healthcheck가 없습니다. 이미지에도 없으면 기다리다 실패합니다.",
                     "{} waits for {dep} to be healthy, but {dep} has no healthcheck. If the image has none either, the wait fails.",
                     plan.service
-                ));
+                );
+                docker.warnings.push(message.clone());
+                warnings.push(message);
             }
         }
         for dep in &plan.depends_on {
@@ -952,6 +1155,7 @@ fn service_plan(
     check_not_option("container_name", &container)?;
     // 미리 보기에 보일 Windows 폴더 바인드와 주의할 설정.
     let mut binds = Vec::new();
+    let mut docker_binds = Vec::new();
     let mut notes = Vec::new();
 
     let mut args: Vec<String> = vec![
@@ -1010,10 +1214,16 @@ fn service_plan(
             "service_healthy" => waits.push((dep.clone(), Wait::Healthy)),
             "service_completed_successfully" => waits.push((dep.clone(), Wait::Completed)),
             "" | "service_started" => {}
-            other => ctx.warn(crate::tr!(
-                "서비스 {name}: depends_on의 condition '{other}'을(를) 몰라 시작 순서만 지킵니다.",
-                "Service {name}: unknown depends_on condition '{other}'; only the start order is kept."
-            )),
+            other => {
+                ctx.warn(crate::tr!(
+                    "서비스 {name}: depends_on의 condition '{other}'을(를) 몰라 시작 순서만 지킵니다.",
+                    "Service {name}: unknown depends_on condition '{other}'; only the start order is kept."
+                ));
+                ctx.warn_docker(crate::tr!(
+                    "서비스 {name}: depends_on의 condition '{other}'을(를) 모릅니다. Docker Compose가 거부할 수 있습니다.",
+                    "Service {name}: unknown depends_on condition '{other}'. Docker Compose may reject it."
+                ));
+            }
         }
         depends_on.push(dep);
     }
@@ -1110,7 +1320,7 @@ fn service_plan(
                                     "Service {name}: a bind volume has no source."
                                 )));
                             };
-                            let src = ctx.bind_source(name, &source, &mut binds);
+                            let src = ctx.bind_source(name, &source, &mut binds, &mut docker_binds);
                             push(&mut args, "--volume", format!("{src}:{target}{suffix}"));
                         }
                         "tmpfs" => push(&mut args, "--tmpfs", target),
@@ -1131,7 +1341,7 @@ fn service_plan(
                         [src, rest @ ..] => {
                             let rest = rest.join(":");
                             if looks_like_host_path(src) {
-                                let src = ctx.bind_source(name, src, &mut binds);
+                                let src = ctx.bind_source(name, src, &mut binds, &mut docker_binds);
                                 push(&mut args, "--volume", format!("{src}:{rest}"));
                             } else {
                                 let real = volume_name(src, ctx)?;
@@ -1169,6 +1379,13 @@ fn service_plan(
                 "서비스 {name}의 network_mode '{other}'는 지원하지 않아 기본 네트워크에 붙입니다.",
                 "Service {name}: network_mode '{other}' isn't supported; the default network is used."
             ));
+            // 다른 컨테이너의 네트워크를 쓰는 것은 아래에서 범위를 넓히는 설정으로 따로 알린다.
+            if widening_setting("network_mode", &Value::String(other.to_string())).is_none() {
+                ctx.warn_docker(applied_by_docker(
+                    format!("서비스 {name}의 network_mode '{other}'"),
+                    format!("Service {name}: network_mode '{other}'"),
+                ));
+            }
             uses_default = true;
         }
         None => {}
@@ -1251,10 +1468,16 @@ fn service_plan(
                 "서비스 {name}의 restart: {restart}는 wslc 3.1.0부터 쓸 수 있어 무시합니다.",
                 "Service {name}: restart: {restart} needs wslc 3.1.0 or later; ignored."
             )),
-            None => ctx.warn(crate::tr!(
-                "서비스 {name}의 restart: {restart}는 모르는 값이라 무시합니다.",
-                "Service {name}: restart: {restart} isn't a known value; ignored."
-            )),
+            None => {
+                ctx.warn(crate::tr!(
+                    "서비스 {name}의 restart: {restart}는 모르는 값이라 무시합니다.",
+                    "Service {name}: restart: {restart} isn't a known value; ignored."
+                ));
+                ctx.warn_docker(crate::tr!(
+                    "서비스 {name}의 restart: {restart}는 모르는 값입니다. Docker Compose가 거부할 수 있습니다.",
+                    "Service {name}: restart: {restart} isn't a known value. Docker Compose may reject it."
+                ));
+            }
         }
     }
     for (key, flag) in [
@@ -1278,19 +1501,31 @@ fn service_plan(
             "always" | "missing" | "never" => push(&mut args, "--pull", v.clone()),
             "if_not_present" => push(&mut args, "--pull", "missing".into()),
             "build" if build.is_some() => always_build = true,
-            _ => ctx.warn(crate::tr!(
-                "서비스 {name}의 pull_policy '{v}'는 지원하지 않아 무시합니다.",
-                "Service {name}: pull_policy '{v}' isn't supported and is ignored."
-            )),
+            _ => {
+                ctx.warn(crate::tr!(
+                    "서비스 {name}의 pull_policy '{v}'는 지원하지 않아 무시합니다.",
+                    "Service {name}: pull_policy '{v}' isn't supported and is ignored."
+                ));
+                ctx.warn_docker(applied_by_docker(
+                    format!("서비스 {name}의 pull_policy '{v}'"),
+                    format!("Service {name}: pull_policy '{v}'"),
+                ));
+            }
         }
     }
     if let Some(v) = get(def, "stop_grace_period").and_then(as_str) {
         match parse_duration_secs(&v) {
             Some(secs) => push(&mut args, "--stop-timeout", secs.to_string()),
-            None => ctx.warn(crate::tr!(
-                "서비스 {name}의 stop_grace_period '{v}'를 읽지 못해 무시합니다.",
-                "Service {name}: couldn't read stop_grace_period '{v}'; ignored."
-            )),
+            None => {
+                ctx.warn(crate::tr!(
+                    "서비스 {name}의 stop_grace_period '{v}'를 읽지 못해 무시합니다.",
+                    "Service {name}: couldn't read stop_grace_period '{v}'; ignored."
+                ));
+                ctx.warn_docker(crate::tr!(
+                    "서비스 {name}의 stop_grace_period '{v}'를 읽지 못했습니다. Docker Compose가 거부할 수 있습니다.",
+                    "Service {name}: couldn't read stop_grace_period '{v}'. Docker Compose may reject it."
+                ));
+            }
         }
     }
     for (key, flag) in [
@@ -1403,14 +1638,27 @@ fn service_plan(
         "profiles",
         "expose",
     ];
-    for key in def.keys().filter_map(as_str) {
-        if key.starts_with("x-") || SUPPORTED.contains(&key.as_str()) {
+    for (key, value) in def {
+        let Some(key) = as_str(key).filter(|k| !k.starts_with("x-")) else {
+            continue;
+        };
+        let widening = widening_setting(&key, value);
+        if let Some(setting) = &widening {
+            ctx.widen(name, setting);
+        }
+        if SUPPORTED.contains(&key.as_str()) {
             continue;
         }
         ctx.warn(crate::tr!(
             "서비스 {name}의 '{key}'는 지원하지 않아 무시합니다.",
             "Service {name}: '{key}' isn't supported and is ignored."
         ));
+        if widening.is_none() {
+            ctx.warn_docker(applied_by_docker(
+                format!("서비스 {name}의 '{key}'"),
+                format!("Service {name}: '{key}'"),
+            ));
+        }
     }
     // 진입점과 명령. wslc의 --entrypoint는 실행 파일 하나만 받으므로 나머지는 명령 앞에 붙인다.
     let entrypoint = command_list(get(def, "entrypoint"));
@@ -1443,6 +1691,7 @@ fn service_plan(
             profiles: Vec::new(),
             ports,
             binds,
+            docker_binds,
             notes,
             build,
             always_build,
@@ -1525,9 +1774,17 @@ fn build_form(name: &str, value: &Value, ctx: &mut Ctx) -> Result<crate::BuildFo
             "no_cache",
             "pull",
         ];
-        for key in map.keys().filter_map(as_str) {
+        for (key, value) in map {
+            let Some(key) = as_str(key) else { continue };
             if key.starts_with("x-") || BUILD_KEYS.contains(&key.as_str()) {
                 continue;
+            }
+            match widening_build_setting(&key, value) {
+                Some(setting) => ctx.widen(name, &setting),
+                None => ctx.warn_docker(applied_by_docker(
+                    format!("서비스 {name}의 build '{key}'"),
+                    format!("Service {name}: build '{key}'"),
+                )),
             }
             ctx.warn(crate::tr!(
                 "서비스 {name}의 build '{key}'는 지원하지 않아 무시합니다.",
@@ -2892,6 +3149,163 @@ networks:
         let p = load(&file, &HashMap::new()).unwrap();
         assert_eq!(p.active_profiles, ["tools"]);
         assert_eq!(p.services.len(), 2);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// 앱이 읽지 않는 키도 `docker compose`는 적용한다. 그때는 "무시합니다"라고 하면 안 된다.
+    #[test]
+    fn docker_notices_say_the_left_out_keys_are_applied() {
+        let p = plan(
+            "secrets:\n  s:\n    file: ./s\nconfigs: {}\nservices:\n  a:\n    image: x\n    read_only: true\n    pull_policy: daily\n    restart: unless-stopped\n    security_opt: [no-new-privileges:true]\n    build:\n      context: .\n      cache_from: [y]\n",
+        );
+        let count = |list: &[String], key: &str, end: &str| {
+            list.iter()
+                .filter(|w| w.contains(key) && w.ends_with(end))
+                .count()
+        };
+        for key in [
+            "secrets",
+            "configs",
+            "read_only",
+            "daily",
+            "cache_from",
+            "security_opt",
+        ] {
+            assert_eq!(count(&p.warnings, key, "무시합니다."), 1, "{key}");
+            assert_eq!(count(&p.docker.warnings, key, "적용합니다."), 1, "{key}");
+        }
+        assert!(!p.docker.warnings.iter().any(|w| w.contains("무시")));
+        // wslc 버전 때문에 바꾸는 재시작 정책은 Docker Compose에는 해당하지 않는다.
+        assert!(p.warnings.iter().any(|w| w.contains("unless-stopped")));
+        assert!(!p
+            .docker
+            .warnings
+            .iter()
+            .any(|w| w.contains("unless-stopped")));
+        assert!(p.docker.widening.is_empty(), "{:?}", p.docker.widening);
+    }
+
+    #[test]
+    fn docker_notices_name_the_settings_that_widen_access() {
+        let p = plan(
+            r#"
+include:
+  - extra.yaml
+  - path: [b.yaml, c.yaml]
+volumes:
+  root:
+    driver_opts: { type: none, o: bind, device: /srv }
+services:
+  a:
+    image: x
+    privileged: true
+    cap_add: [SYS_ADMIN, NET_ADMIN]
+    devices: ["/dev/kvm:/dev/kvm"]
+    pid: host
+    ipc: host
+    network_mode: host
+    security_opt: [seccomp:unconfined]
+    extends: { file: base.yaml, service: base }
+    volumes: [/etc:/host, "~/keys:/keys", ./data:/data]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ capabilities: [gpu] }]
+    build:
+      context: .
+      network: host
+      ssh: [default]
+  b:
+    image: x
+    network_mode: service:a
+    privileged: false
+    ipc: private
+    cap_add: []
+"#,
+        );
+        let widening = &p.docker.widening;
+        assert!(widening
+            .iter()
+            .any(|w| w.starts_with("include: extra.yaml, b.yaml, c.yaml (")));
+        assert!(widening.contains(&"볼륨 root: driver_opts.device: /srv".to_string()));
+        for setting in [
+            "privileged: true",
+            "cap_add: SYS_ADMIN, NET_ADMIN",
+            "devices: /dev/kvm:/dev/kvm",
+            "pid: host",
+            "ipc: host",
+            "network_mode: host",
+            "security_opt: seccomp:unconfined",
+            "extends",
+            "deploy.resources.reservations.devices",
+            "build.network: host",
+            "build.ssh: default",
+            "배포판의 /etc을(를) 컨테이너에 엽니다",
+            "배포판의 ~/keys을(를) 컨테이너에 엽니다",
+        ] {
+            assert!(
+                widening.contains(&format!("서비스 a: {setting}")),
+                "{setting}: {widening:?}"
+            );
+        }
+        let b: Vec<_> = widening
+            .iter()
+            .filter(|w| w.starts_with("서비스 b:"))
+            .collect();
+        assert_eq!(b, ["서비스 b: network_mode: service:a"]);
+        // 넓히는 설정은 따로 눈에 띄게 보이므로 보통 알림에는 겹쳐 적지 않는다.
+        for key in [
+            "privileged",
+            "network_mode",
+            "extends",
+            "'network'",
+            "include",
+        ] {
+            assert!(
+                !p.docker
+                    .warnings
+                    .iter()
+                    .any(|w| w.contains(key) && !w.contains("서비스 b의 'privileged'")),
+                "{key}: {:?}",
+                p.docker.warnings
+            );
+        }
+        // 배포판의 경로는 Windows 폴더로 바꾸지 않고 적힌 그대로.
+        let a = p.services.iter().find(|s| s.service == "a").unwrap();
+        assert_eq!(a.docker_binds, ["/etc", "~/keys", r"F:\work\shop\data"]);
+    }
+
+    #[test]
+    fn docker_notices_warn_about_windows_paths_and_profiles_in_dotenv() {
+        let p = plan("services:\n  a:\n    image: x\n    volumes: ['F:\\site:/site']\n");
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        assert_eq!(p.docker.warnings.len(), 1);
+        assert!(p.docker.warnings[0].contains(r"F:\site"));
+
+        let dir = std::env::temp_dir().join(format!("wslc-core-dotenv-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("compose.yaml");
+        std::fs::write(
+            &file,
+            "services:\n  a:\n    image: x\n  t:\n    image: x\n    profiles: [tools]\n  o:\n    image: x\n    profiles: [ops]\n",
+        )
+        .unwrap();
+        std::fs::write(dir.join(".env"), "COMPOSE_PROFILES=tools\n").unwrap();
+        let widening = |profiles: Option<Vec<String>>| {
+            let options = LoadOptions {
+                profiles,
+                ..Default::default()
+            };
+            load_with(&file, &HashMap::new(), &options)
+                .unwrap()
+                .docker
+                .widening
+        };
+        assert!(widening(None).is_empty());
+        assert!(widening(Some(vec!["ops".into()])).is_empty());
+        let off = widening(Some(Vec::new()));
+        assert_eq!(off.len(), 1);
+        assert!(off[0].contains("tools"));
         std::fs::remove_dir_all(&dir).ok();
     }
 

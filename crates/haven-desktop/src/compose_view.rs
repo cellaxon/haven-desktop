@@ -32,6 +32,10 @@ pub const COMPOSE_UP_ID: &str = "compose-up";
 pub const COMPOSE_CLOSE_ID: &str = "compose-close";
 pub const COMPOSE_VIEW_ID: &str = "compose-view";
 pub const COMPOSE_WARNINGS_ID: &str = "compose-warnings";
+/// `docker compose`로 올릴 때 미리 보기와 다를 수 있다는 안내.
+pub const COMPOSE_ENGINE_NOTE_ID: &str = "compose-engine-note";
+/// `docker compose`가 적용하는, 권한이나 접근 범위를 넓히는 설정.
+pub const COMPOSE_WIDENING_ID: &str = "compose-widening";
 pub const COMPOSE_STOP_ID: &str = "compose-stop";
 pub const COMPOSE_OUTPUT_ID: &str = "compose-output";
 
@@ -655,6 +659,8 @@ impl Render for ComposeView {
         let theme = cx.theme().clone();
         let muted = theme.muted_foreground;
         let plan = &self.plan;
+        let target = crate::engines::effective(self.target.as_deref(), cx);
+        let native = target.is_some();
 
         let services = div()
             .flex()
@@ -737,13 +743,16 @@ impl Render for ComposeView {
             .services
             .iter()
             .flat_map(|s| {
-                s.binds
+                let binds = if native { &s.docker_binds } else { &s.binds };
+                binds
                     .iter()
                     .map(move |b| {
-                        (
-                            tr!("{} · Windows 폴더", "{} · Windows folder", s.service),
-                            Some(b.clone()),
-                        )
+                        let label = if native && b.starts_with(['/', '~']) {
+                            tr!("{} · 배포판 폴더", "{} · distribution folder", s.service)
+                        } else {
+                            tr!("{} · Windows 폴더", "{} · Windows folder", s.service)
+                        };
+                        (label, Some(b.clone()))
                     })
                     .chain(s.build.iter().map(move |b| {
                         (
@@ -769,10 +778,17 @@ impl Render for ComposeView {
                 .gap_0p5()
                 .text_xs()
                 .text_color(muted)
-                .child(div().font_weight(FontWeight::MEDIUM).child(tr(
-                    "컨테이너·빌드와 공유하는 Windows 경로",
-                    "Windows paths shared with containers and builds",
-                )))
+                .child(div().font_weight(FontWeight::MEDIUM).child(if native {
+                    tr(
+                        "컨테이너·빌드와 공유하는 경로",
+                        "Paths shared with containers and builds",
+                    )
+                } else {
+                    tr(
+                        "컨테이너·빌드와 공유하는 Windows 경로",
+                        "Windows paths shared with containers and builds",
+                    )
+                }))
                 .children(exposure.into_iter().map(|(label, path)| {
                     div()
                         .flex()
@@ -862,9 +878,58 @@ impl Render for ComposeView {
                         .test_support()
                 }))
         });
-        // 지원하지 않는 설정 경고는 앱이 올릴 때(wslc)만 뜻이 있다.
-        let target = crate::engines::effective(self.target.as_deref(), cx);
-        let warnings = (!plan.warnings.is_empty() && target.is_none()).then(|| {
+        // `docker compose`는 파일을 직접 읽어 앱이 모르는 설정도 적용한다. 그 사실과, 권한이나 범위를
+        // 넓히는 설정을 맨 위에 따로 보인다(남이 준 파일일 수 있다).
+        let engine_note = target.as_ref().map(|distro| {
+            div()
+                .id(COMPOSE_ENGINE_NOTE_ID)
+                .text_xs()
+                .text_color(muted)
+                .child(tr!(
+                    "{distro} 배포판의 docker compose가 이 파일 전체를 직접 읽어 적용합니다. 이 미리 보기는 Haven이 읽은 것이라, 여기에 보이지 않는 설정도 적용될 수 있습니다.",
+                    "The {distro} distribution's docker compose reads and applies this whole file itself. This preview is Haven's own reading, so settings not shown here can apply too."
+                ))
+                .test_support()
+        });
+        let widening = (native && !plan.docker.widening.is_empty()).then(|| {
+            div()
+                .id(COMPOSE_WIDENING_ID)
+                .flex()
+                .flex_col()
+                .gap_0p5()
+                .p_2()
+                .rounded_md()
+                .border_1()
+                .border_color(theme.danger)
+                .text_xs()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .text_color(theme.danger)
+                        .font_weight(FontWeight::MEDIUM)
+                        .child(style::icon(IconName::TriangleAlert).small())
+                        .child(tr!(
+                            "권한이나 접근 범위를 넓히는 설정 ({})",
+                            "Settings that widen privileges or access ({})",
+                            plan.docker.widening.len()
+                        )),
+                )
+                .child(div().text_color(muted).child(tr(
+                    "Docker Compose가 모두 적용합니다. 믿을 수 있는 파일인지 확인하세요.",
+                    "Docker Compose applies all of these. Make sure you trust this file.",
+                )))
+                .children(plan.docker.widening.iter().map(|w| div().child(w.clone())))
+                .test_support()
+        });
+        // 앱이 올릴 때(wslc)는 빠지는 설정을, `docker compose`로 올릴 때는 그쪽에서 맞는 알림을.
+        let notices = if native {
+            &plan.docker.warnings
+        } else {
+            &plan.warnings
+        };
+        let warnings = (!notices.is_empty()).then(|| {
             div()
                 .id(COMPOSE_WARNINGS_ID)
                 .flex()
@@ -876,7 +941,7 @@ impl Render for ComposeView {
                 .border_color(theme.warning)
                 .text_xs()
                 .text_color(theme.warning)
-                .children(plan.warnings.iter().map(|w| div().child(w.clone())))
+                .children(notices.iter().map(|w| div().child(w.clone())))
                 .test_support()
         });
 
@@ -981,61 +1046,74 @@ impl Render for ComposeView {
             .flex()
             .flex_col()
             .gap_3()
-            .max_h(px(520.))
-            .overflow_y_scroll()
-            .child({
-                // 파일은 폴더 이름과 파일 이름만 보인다(전체 경로는 마우스를 올리면). 긴 전체 경로는
-                // 끝이 잘려 정작 파일 이름이 안 보인다. 공유되는 Windows 경로는 아래에 전체를 둔다.
-                let full = plan.file.display().to_string();
+            // 내용만 스크롤하고 아래 단추는 늘 보인다(알림이 길어도 올리기를 찾을 수 있게).
+            .child(
                 div()
-                    .id("compose-file")
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(theme.muted)
-                    .border_1()
-                    .border_color(theme.border)
-                    .tooltip(move |window, cx| {
-                        gpui_kit::component::tooltip::Tooltip::new(full.clone()).build(window, cx)
-                    })
-                    .child(
-                        style::mono(short_file(&plan.file))
-                            .text_xs()
-                            .text_color(muted),
-                    )
-            })
-            .children(picker)
-            .children(profiles)
-            .children(warnings)
-            .child(services)
-            .children(exposure)
-            .child(resources)
-            .children(rebuild)
-            .children(progress)
-            .children(summary.map(|(text, color)| div().text_sm().text_color(color).child(text)))
-            .children((!self.native_output.is_empty()).then(|| {
-                div()
-                    .id(COMPOSE_OUTPUT_ID)
+                    .id("compose-body")
                     .flex()
                     .flex_col()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(theme.muted)
-                    .border_1()
-                    .border_color(theme.border)
-                    .font_family(style::mono_font())
-                    .text_xs()
-                    .text_color(muted)
-                    .children(self.native_output.iter().map(|line| {
+                    .gap_3()
+                    .max_h(px(460.))
+                    .overflow_y_scroll()
+                    .child({
+                        // 파일은 폴더 이름과 파일 이름만 보인다(전체 경로는 마우스를 올리면). 긴 전체 경로는
+                        // 끝이 잘려 정작 파일 이름이 안 보인다. 공유되는 Windows 경로는 아래에 전체를 둔다.
+                        let full = plan.file.display().to_string();
                         div()
-                            .whitespace_nowrap()
-                            .overflow_hidden()
-                            .text_ellipsis()
-                            .child(crate::container_logs::display_text(line))
-                    }))
-                    .test_support()
-            }))
+                            .id("compose-file")
+                            .px_2()
+                            .py_1()
+                            .rounded_md()
+                            .bg(theme.muted)
+                            .border_1()
+                            .border_color(theme.border)
+                            .tooltip(move |window, cx| {
+                                gpui_kit::component::tooltip::Tooltip::new(full.clone())
+                                    .build(window, cx)
+                            })
+                            .child(
+                                style::mono(short_file(&plan.file))
+                                    .text_xs()
+                                    .text_color(muted),
+                            )
+                    })
+                    .children(picker)
+                    .children(engine_note)
+                    .children(widening)
+                    .children(profiles)
+                    .children(warnings)
+                    .child(services)
+                    .children(exposure)
+                    .child(resources)
+                    .children(rebuild)
+                    .children(progress)
+                    .children(
+                        summary.map(|(text, color)| div().text_sm().text_color(color).child(text)),
+                    )
+                    .children((!self.native_output.is_empty()).then(|| {
+                        div()
+                            .id(COMPOSE_OUTPUT_ID)
+                            .flex()
+                            .flex_col()
+                            .px_2()
+                            .py_1()
+                            .rounded_md()
+                            .bg(theme.muted)
+                            .border_1()
+                            .border_color(theme.border)
+                            .font_family(style::mono_font())
+                            .text_xs()
+                            .text_color(muted)
+                            .children(self.native_output.iter().map(|line| {
+                                div()
+                                    .whitespace_nowrap()
+                                    .overflow_hidden()
+                                    .text_ellipsis()
+                                    .child(crate::container_logs::display_text(line))
+                            }))
+                            .test_support()
+                    })),
+            )
             .child({
                 // 버튼을 화면 안에 두어 상태가 바뀔 때마다 함께 다시 그린다.
                 let retryable = matches!(self.state, RunState::Refused(_))
