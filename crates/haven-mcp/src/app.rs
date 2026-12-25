@@ -41,7 +41,7 @@ fn app_exe() -> Result<PathBuf, String> {
         Ok(exe)
     } else {
         Err(format!(
-            "앱 실행 파일이 없습니다: {}. scripts/mcp-build.ps1로 빌드하세요.",
+            "앱 실행 파일이 없습니다: {}. scripts/mcp-setup.ps1로 빌드하세요.",
             exe.display()
         ))
     }

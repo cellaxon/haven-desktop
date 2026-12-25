@@ -65,7 +65,7 @@ To get a file out, select it on the right and press the **←** (download) butto
 The file you added in tutorial 2 disappears when the container is removed. To keep it, use a **volume**.
 
 1. Open **Volumes** in the menu, press **Create volume**, name it `web-data` and press **Create**.
-2. On **Images**, press **▶ (Run)** on `nginx:1.27`: name `my-web2`, port `8081:80`, and and `web-data:/usr/share/nginx/html` in **Volumes**, then run it.
+2. On **Images**, press **▶ (Run)** on `nginx:1.27`: name `my-web2`, port `8081:80`, and `web-data:/usr/share/nginx/html` in **Volumes**, then run it.
 3. As in tutorial 2, upload an `index.html` to `/usr/share/nginx/html` through the files window.
 4. Now remove `my-web2` and create `my-web3` the same way (port `8082:80`, same volume). `localhost:8082` shows the page you uploaded, because the data lives in the volume.
 

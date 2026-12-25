@@ -2,7 +2,7 @@
 
 **English** | [한국어](privacy.ko.md)
 
-Effective date: (set when published)
+Effective date: not in effect yet. The date will be set when the app is released.
 
 Haven Desktop is a desktop app by CELLAXON Inc. for managing containers on your own Windows PC with
 the `wslc` command-line tool that ships with WSL and, if you turn it on, Docker Engine installed in a

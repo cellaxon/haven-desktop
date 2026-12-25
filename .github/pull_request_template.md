@@ -1,3 +1,9 @@
+<!--
+This project does not accept outside code contributions, so pull requests from outside are closed
+without review. Please send bug reports and suggestions to contact@cellaxon.com instead.
+The rest of this template is for the maintainers.
+-->
+
 ## What changed
 
 <!-- What this pull request does and why. Link the issue if there is one. -->

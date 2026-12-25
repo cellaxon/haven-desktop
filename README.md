@@ -126,7 +126,8 @@ the app moves them, and a "start at sign-in" registration, to the new name the f
 
 When the app is installed as an MSIX package (Microsoft Store), both live in the package's own
 data folder, `%LOCALAPPDATA%\Packages\<package family name>\LocalState`, and Windows removes them
-when the app is uninstalled. The System page shows the exact paths and how the app was installed.
+when the app is uninstalled. **Settings** → **Diagnostics** shows the exact paths and how the app was
+installed.
 
 The diagnostic log records the `wslc` commands the app runs and how they ended. Environment
 variable values, build arguments and registry passwords are masked. When you report a problem, use
@@ -147,6 +148,9 @@ Apps → Startup instead.
 - `crates/haven-desktop`: the app, built with GPUI (the UI framework of the
   [Zed](https://github.com/zed-industries/zed) editor) through
   [GPUI Kit](https://github.com/longbridge/gpui-kit).
+- `crates/haven-fonts`: the bundled D2Coding font, kept apart so that it is compiled only once.
+- `crates/haven-mcp`: an MCP server that lets an AI agent drive a test build of the app
+  ([docs/automation.md](docs/automation.md), in Korean). It is not part of the released app.
 
 ## Feedback and security
 

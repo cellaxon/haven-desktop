@@ -2,7 +2,7 @@
 
 [English](privacy.md) | **한국어** (영문판이 기준입니다)
 
-시행일: (게시할 때 정함)
+시행일: 아직 시행 전입니다. 앱을 출시할 때 정합니다.
 
 Haven Desktop은 CELLAXON Inc.가 만든 데스크톱 앱으로, WSL에 들어 있는 `wslc` 명령줄 도구와, 켜 두었다면
 WSL 배포판에 설치한 Docker Engine으로 사용자 PC의 컨테이너를 다룹니다. 이 문서는 앱이 정보를 어떻게

@@ -5,9 +5,11 @@
 //! 프로젝트별로 묶이고 나중에 프로젝트 단위로 내릴 수 있게 한다.
 //!
 //! 확인한 wslc 동작(3.0.5): `--network-alias`로 같은 네트워크 안에서 서비스 이름으로 찾을 수 있고,
-//! `--env-file`과 Windows 경로 바인드(`-v F:\dir:/data`)를 받는다. 이미지 빌드(`build`)는 하지 않는다.
+//! `--env-file`과 Windows 경로 바인드(`-v F:\dir:/data`)를 받는다. `build`가 있는 서비스는 `wslc build`로
+//! 이미지를 먼저 만든다.
 //!
-//! 지원하지 않는 키는 무시하지 않고 경고로 알린다(무엇이 빠졌는지 사용자가 알도록).
+//! 지원하지 않는 키는 적용하지 않고 경고로 알린다(무엇이 빠졌는지 사용자가 알도록). 배포판의
+//! `docker compose`로 올릴 때는 이 계획 대신 파일이 그대로 쓰이므로 앱이 이 경고를 보이지 않는다.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};

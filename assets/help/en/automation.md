@@ -41,7 +41,7 @@ An id that matches nothing, or several things, is reported with candidates inste
 ## Backends and safety
 
 - **fake** (default): sample data in memory. Nothing you press changes a real engine.
-- **real**: the real wslc and Docker. Allowed only when the server runs with `HAVEN_MCP_ALLOW_REAL=1`. Objects that existed before are read-only; anything new is named `haven-uitest-*` and removed afterwards. No pruning, ending sessions, saving session resources or logging in with real accounts.
+- **real**: the real wslc and Docker. Allowed only when the server runs with `HAVEN_MCP_ALLOW_REAL=1`. The agent is told to leave existing objects alone, to name anything new `haven-uitest-*` and remove it afterwards, and not to prune, end sessions, save session resources or log in with real accounts. These are instructions only: the app doesn't block those actions, so allow this only for an agent you trust.
 - The test app keeps its own settings and logs and uses no tray, autostart or Windows notifications, so it runs next to your own copy without getting in its way.
 
 More details are in `docs/automation.md` in the repository.

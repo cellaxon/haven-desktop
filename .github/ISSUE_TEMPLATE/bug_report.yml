@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Security problems go through SECURITY.md, not here.
+        Please send bug reports by email to contact@cellaxon.com, with the details asked for below.
+        If you open an issue here instead, remember that everyone can read it. Security problems must
+        go by email, as described in SECURITY.md. This project does not accept outside code contributions.
   - type: textarea
     id: what
     attributes:
@@ -26,14 +28,14 @@ body:
     id: app
     attributes:
       label: App version and install type
-      description: Shown on the System page, under Diagnostics (for example "0.1.0 · zip").
+      description: Shown in Settings → Diagnostics, as "App version" (for example "0.1.0 · zip").
     validations:
       required: true
   - type: input
     id: wslc
     attributes:
       label: wslc version
-      description: Output of `wslc --version`, or the System page.
+      description: Output of `wslc --version`, or Settings → wslc and sessions.
     validations:
       required: true
   - type: input
@@ -48,6 +50,7 @@ body:
     attributes:
       label: Diagnostic log
       description: |
-        System page → Open log. Paste the relevant part. The log masks passwords and environment
-        variable values, but check it for paths or names you'd rather not share first.
+        Settings → Diagnostics → Make a copy to send. Paste the relevant part of that copy. It masks
+        passwords, environment variable values, and your user and computer name, but check it for other
+        paths or names you'd rather not share first.
       render: text

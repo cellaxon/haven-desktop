@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Bug report or suggestion by email
+    url: mailto:contact@cellaxon.com
+    about: The preferred way to report a bug or suggest something.
   - name: Security problem
     url: mailto:contact@cellaxon.com
     about: Report security problems privately by email, not in an issue.

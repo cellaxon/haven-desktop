@@ -76,8 +76,14 @@ use a license from the allow list.
   the app.
 - `wslc` is always run with an argument list, never through a shell. Values that come from
   containers, files or users must not be able to become options or extra commands.
-- Secrets (registry passwords, environment variable values, build arguments) must never reach
-  command arguments, the diagnostic log or other files.
+- Registry passwords go to `wslc` and `docker` on standard input only, never in command arguments.
+- Environment variable values and build arguments are passed as command arguments (`--env KEY=value`,
+  `--build-arg KEY=value`), so other programs can see them while the command runs; see
+  [SECURITY.md](SECURITY.md#known-limitation-values-in-command-arguments). Passing only the name and
+  putting the value in the environment is not a drop-in fix: the value would also apply to the
+  `docker` command itself (`DOCKER_HOST`, for example).
+- None of these may reach the diagnostic log or any other file the app writes. New options that carry
+  such values must be added to `redact_args` in `crates/wslc-core/src/diag.rs`.
 - User-visible text goes through `tr("한국어", "English")` so both languages stay complete.
 - Code comments in this repository are mostly Korean. Comments in English are fine too.
 

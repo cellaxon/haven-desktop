@@ -2,6 +2,11 @@ name: Feature request
 description: An idea for something the app could do
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please send suggestions by email to contact@cellaxon.com. If you open an issue here instead,
+        remember that everyone can read it. This project does not accept outside code contributions.
   - type: textarea
     id: problem
     attributes:
