@@ -6,8 +6,8 @@ A desktop app for managing containers with the `wslc` command-line tool that shi
 WSL. It covers the everyday work you would otherwise do in a terminal: containers, logs,
 resource usage, images, volumes, networks and sessions.
 
-> **Unofficial.** This project is not made by, affiliated with, or endorsed by Microsoft. See the
-> [disclaimer](#disclaimer) below.
+> **Unofficial.** This project is not made by, affiliated with, or endorsed by Microsoft or Docker.
+> See the [disclaimer](#disclaimer) below.
 
 The user interface is in English and Korean. It follows the Windows display language (Korean if
 Windows is in Korean, English otherwise); you can choose a language on the Settings page, and it
@@ -20,10 +20,10 @@ applies the next time the app starts. Diagnostic log messages are mostly in Kore
 ## Features
 
 - **Containers**: list with live updates, filter, group by label (for example Compose projects),
-  start, stop, restart, kill, remove (one or many), prune stopped containers, details,
-  health-check status with a warning when a container turns unhealthy, and a files window
-  (Files button in the details) that shows a Windows folder and a container folder side by side:
-  select several items and drag them across or use the middle buttons, or drop files from File
+  start, stop, restart, kill, remove (one or many), prune stopped containers, details, and
+  health-check status with a warning when a container turns unhealthy.
+- **Files window** (Files button in the details): a Windows folder and a container folder side by side.
+  Select several items and drag them across or use the middle buttons, or drop files from File
   Explorer. When names already exist, a table compares sizes and times and lets you pick what to
   overwrite. Copies use `wslc cp`; listing needs a shell and `stat` in the image.
 - **Compose**: `wslc` has no Compose, so the app reads a Compose file and runs the equivalent
@@ -36,8 +36,8 @@ applies the next time the app starts. Diagnostic log messages are mostly in Kore
 - **File transfers**: a record of files sent to and received from containers, image tar save and
   load, and filesystem export and import, with full paths, size and result. Show in Explorer, retry
   a failed transfer, search and filter.
-- **Notifications**: Windows notifications when a container turns unhealthy or stops unexpectedly
-  and when a long image job finishes while the window isn't in front (each kind can be turned off).
+- **Notifications**: Windows notifications while the window isn't in front, when a container turns
+  unhealthy or stops unexpectedly and when a long image job finishes (each kind can be turned off).
 - **Logs and usage**: follow logs with filter and copy; CPU and memory per container with a short history.
 - **Terminal**: open a shell in a running container in an app window (the bundled D2Coding font or
   any monospaced font, colors, Korean input and output,
@@ -63,9 +63,9 @@ applies the next time the app starts. Diagnostic log messages are mostly in Kore
   the engine you pick ("Create in"); Compose projects there use that distribution's `docker compose`.
   Prune and Clean up only touch `wslc`. Docker Desktop isn't supported, and the app doesn't install
   or change Docker.
-- **Settings**: a tree with `wslc` and session versions (sessions can be ended), settings (theme,
-  language, refresh interval, grouping labels, terminal font, size, line height, scrollback, cursor
-  and shell, background behavior) and the diagnostic log.
+- **Settings**: a tree with `wslc` and session versions (sessions can be ended), Docker engines, app
+  settings (theme, language, refresh interval, grouping labels, terminal font, size, line height,
+  scrollback, cursor and shell, background behavior) and the diagnostic log.
 
 Every destructive action asks for confirmation first.
 
@@ -114,8 +114,8 @@ cargo test --workspace
 | Notification app ID (zip and source builds) | `HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop`, `%LOCALAPPDATA%\haven-desktop\toast-icon.png` and the Start menu shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Haven Desktop.lnk` |
 
 Windows 10 shows notifications from apps outside the Store only once the Start menu knows the app,
-so zip and source builds add that shortcut. Until Windows picks it up, notifications appear as a
-balloon from the tray icon instead.
+so zip builds and release builds from source add that shortcut (debug builds don't). Without the
+shortcut, or until Windows picks it up, notifications appear as a balloon from the tray icon instead.
 
 To remove a zip or source build completely, delete the folders and shortcut above and the registry key
 (`reg delete HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop /f`). The Microsoft Store
@@ -124,9 +124,10 @@ version removes its own data when uninstalled.
 Development builds from before the rename (WSLC Desktop) kept these in `wslc-desktop` folders;
 the app moves them, and a "start at sign-in" registration, to the new name the first time it starts.
 
-When the app is installed as an MSIX package (Microsoft Store), both live in the package's own
-data folder, `%LOCALAPPDATA%\Packages\<package family name>\LocalState`, and Windows removes them
-when the app is uninstalled. **Settings** → **Diagnostics** shows the exact paths and how the app was
+When the app is installed as an MSIX package (Microsoft Store), the settings, diagnostic log,
+activity history and file transfer log are all in the package's own data folder,
+`%LOCALAPPDATA%\Packages\<package family name>\LocalState`, and Windows removes them when the app is
+uninstalled. **Settings** → **Diagnostics** shows the exact paths and how the app was
 installed.
 
 The diagnostic log records the `wslc` commands the app runs and how they ended. Environment
