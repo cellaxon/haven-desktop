@@ -6,7 +6,7 @@
 //! 이름 있는 뮤텍스로 판단한다. 프로세스가 끝나면(강제 종료 포함) 운영체제가 풀어 준다.
 
 /// 창 제목. 이미 떠 있는 창을 찾을 때도 쓴다.
-pub const WINDOW_TITLE: &str = "Haven Desktop";
+pub const WINDOW_TITLE: &str = "CELLAXON Haven Desktop";
 
 /// 이미 떠 있는 창을 찾는 횟수와 간격(최대 약 5초).
 #[cfg(windows)]

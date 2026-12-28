@@ -886,8 +886,8 @@ impl Render for ComposeView {
                 .text_xs()
                 .text_color(muted)
                 .child(tr!(
-                    "{distro} 배포판의 docker compose가 이 파일 전체를 직접 읽어 적용합니다. 이 미리 보기는 Haven이 읽은 것이라, 여기에 보이지 않는 설정도 적용될 수 있습니다.",
-                    "The {distro} distribution's docker compose reads and applies this whole file itself. This preview is Haven's own reading, so settings not shown here can apply too."
+                    "{distro} 배포판의 docker compose가 이 파일 전체를 직접 읽어 적용합니다. 이 미리 보기는 Haven Desktop이 읽은 것이라, 여기에 보이지 않는 설정도 적용될 수 있습니다.",
+                    "The {distro} distribution's docker compose reads and applies this whole file itself. This preview is Haven Desktop's own reading, so settings not shown here can apply too."
                 ))
                 .test_support()
         });

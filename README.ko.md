@@ -1,4 +1,4 @@
-# Haven Desktop
+# CELLAXON Haven Desktop
 
 [English](README.md) | **한국어**
 
@@ -84,7 +84,7 @@ Microsoft Store에서 받을 수 있게 할 예정입니다. 아직 릴리스가
 | 진단 로그 | `%LOCALAPPDATA%\haven-desktop\logs\haven-desktop.log` |
 | 활동 기록 | `%LOCALAPPDATA%\haven-desktop\activity.jsonl`(컨테이너·이미지 이름, 종료 코드) |
 | 파일 전송 기록 | `%LOCALAPPDATA%\haven-desktop\transfers.jsonl`(주고받은 파일의 전체 경로, 결과. 로밍하지 않음) |
-| 알림 앱 ID(zip·소스 빌드) | `HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop`, `%LOCALAPPDATA%\haven-desktop\toast-icon.png`, 시작 메뉴 바로가기 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Haven Desktop.lnk` |
+| 알림 앱 ID(zip·소스 빌드) | `HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop`, `%LOCALAPPDATA%\haven-desktop\toast-icon.png`, 시작 메뉴 바로가기 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\CELLAXON Haven Desktop.lnk` |
 
 Windows 10은 Store 밖의 앱 알림을 시작 메뉴가 그 앱을 알아야 화면에 보이므로, zip 빌드와
 소스에서 만든 릴리스 빌드는 이 바로가기를 만듭니다(디버그 빌드는 만들지 않습니다). 바로가기가 없거나
@@ -112,14 +112,14 @@ Windows 로그인 때 트레이로 자동 시작하게 할 수 있습니다(Stor
 
 외부 코드 기여는 받지 않습니다. 버그 신고와 제안은 contact@cellaxon.com으로 보내 주세요(한국어 가능).
 보안 문제는 [SECURITY.md](SECURITY.md)의 방법으로 알려 주세요.
-앱이 정보를 다루는 방식은 [개인정보 처리방침](docs/privacy.ko.md)에 있습니다.
+앱이 정보를 다루는 방식은 [개인정보 처리방침](docs/privacy.ko.md)에 있습니다. 도움말은 [Haven Desktop 페이지](https://cellaxon.com/ko/products/haven-desktop/)에 있습니다.
 
 ## 면책 조항
 
-Haven Desktop은 CELLAXON Inc.의 독립 프로젝트입니다. Microsoft의 제품이 아니며 Microsoft가 보증,
+CELLAXON Haven Desktop은 CELLAXON Inc.의 독립 프로젝트입니다. Microsoft의 제품이 아니며 Microsoft가 보증,
 후원, 지원하지 않습니다. Microsoft, Windows, WSL은 Microsoft 그룹의 상표이며, 이 프로젝트는 무엇과
 함께 동작하는지 설명하는 데에만 이 이름을 씁니다. 앱은 `wslc`나 WSL을 포함하거나 바꾸지 않고, 이미
-설치된 `wslc` 명령을 실행할 뿐입니다. Docker는 Docker, Inc.의 상표입니다. Haven Desktop은 Docker, Inc.와
+설치된 `wslc` 명령을 실행할 뿐입니다. Docker는 Docker, Inc.의 상표입니다. CELLAXON Haven Desktop은 Docker, Inc.와
 관계가 없으며, 사용자가 WSL 배포판에 설치한 Docker Engine을 실행할 뿐입니다.
 
 앱은 사용자가 확인하면 컨테이너·이미지·볼륨을 지우고 파일을 덮어쓸 수 있습니다. 아래 라이선스에

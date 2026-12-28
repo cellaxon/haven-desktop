@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Haven Desktop has not been released yet. Until it is, security fixes go into the `main` branch only.
+CELLAXON Haven Desktop hasn't been released yet. Until it is, security fixes go into the `main` branch only.
 After the first release they will ship as Microsoft Store updates.
 
 ## Reporting a vulnerability
 
-Please report a security problem privately by email to contact@cellaxon.com, with "Security" in
-the subject. Do not post it publicly (for example in a Store review) before it is fixed.
+Report a security problem privately by email to contact@cellaxon.com, with "Security" in
+the subject. Don't post it publicly (for example in a Store review) before it is fixed.
 
 Include what you found, how to reproduce it, and what it lets an attacker do. You should get a
 reply within a week. We will tell you when a fix is released and credit you if you want.

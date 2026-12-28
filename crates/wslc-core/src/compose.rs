@@ -51,7 +51,7 @@ pub struct ComposePlan {
 }
 
 /// 배포판의 `docker compose`로 올릴 때 알릴 것. `docker compose`가 파일을 직접 읽으므로 앱이 모르는
-/// 키도 적용된다. 분류는 Haven for VS Code의 `src/extension/compose.ts`와 맞춘다.
+/// 키도 적용된다. 분류는 Haven 확장의 `src/extension/compose.ts`와 맞춘다.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DockerNotices {
     pub warnings: Vec<String>,

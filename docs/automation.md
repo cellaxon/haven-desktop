@@ -1,6 +1,6 @@
 # 자동 점검(MCP)
 
-Computer Use(화면 조작)를 쓸 수 없는 곳에서도 에이전트가 Haven Desktop을 띄워 화면을 보고 조작할 수 있게 하는 MCP 서버입니다. Claude Desktop과 Claude Code에서 쓸 수 있습니다.
+Computer Use(화면 조작)를 쓸 수 없는 곳에서도 에이전트가 CELLAXON Haven Desktop을 띄워 화면을 보고 조작할 수 있게 하는 MCP 서버입니다. Claude Desktop과 Claude Code에서 쓸 수 있습니다.
 
 ## 구성
 

@@ -1,4 +1,4 @@
-# Haven Desktop
+# CELLAXON Haven Desktop
 
 **English** | [한국어](README.ko.md)
 
@@ -48,12 +48,12 @@ applies the next time the app starts. Diagnostic log messages are mostly in Kore
   from a tar file, tag, run a container from an image, remove, prune, inspect, and check whether a
   tag has a newer image in its registry (on request; public images only).
 - **Registries**: log in and out. The password is passed to `wslc` on standard input only; it never
-  appears in command arguments or the diagnostic log, and the app does not store it.
+  appears in command arguments or the diagnostic log, and the app doesn't store it.
 - **Volumes and networks**: create, inspect, remove, prune; connect containers to networks.
 - **Usage**: how much of the Windows drive the session disk takes, usage inside the session and
   an estimate of the space you could reclaim, plus the session resource settings (disk limit,
   memory, CPUs, idle timeout) from the [wslc settings file](https://learn.microsoft.com/windows/wsl/wsl-container-settings).
-  The app edits only the keys you change and keeps a `.bak` copy of the original file. It does not
+  The app edits only the keys you change and keeps a `.bak` copy of the original file. It doesn't
   compact the disk: `wslc` has no compaction command yet, and doing it by hand needs the session
   stopped and administrator rights.
 - **Docker Engine in WSL distributions**: turn on, under Settings → Docker engines, a WSL
@@ -97,7 +97,7 @@ cargo build --release
 The executable is `target/release/haven-desktop.exe`. The first build compiles the GPUI UI
 framework and takes a long time (about 20 minutes on a typical laptop); later builds are fast.
 
-Run the tests (they use a fake backend and do not need `wslc`):
+Run the tests (they use a fake backend and don't need `wslc`):
 
 ```bash
 cargo test --workspace
@@ -111,7 +111,7 @@ cargo test --workspace
 | Diagnostic log | `%LOCALAPPDATA%\haven-desktop\logs\haven-desktop.log` |
 | Activity history | `%LOCALAPPDATA%\haven-desktop\activity.jsonl` (container and image names, exit codes) |
 | File transfer log | `%LOCALAPPDATA%\haven-desktop\transfers.jsonl` (full paths of files moved in and out, results; not roamed) |
-| Notification app ID (zip and source builds) | `HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop`, `%LOCALAPPDATA%\haven-desktop\toast-icon.png` and the Start menu shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Haven Desktop.lnk` |
+| Notification app ID (zip and source builds) | `HKCU\Software\Classes\AppUserModelId\CELLAXON.HavenDesktop`, `%LOCALAPPDATA%\haven-desktop\toast-icon.png` and the Start menu shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\CELLAXON Haven Desktop.lnk` |
 
 Windows 10 shows notifications from apps outside the Store only once the Start menu knows the app,
 so zip builds and release builds from source add that shortcut (debug builds don't). Without the
@@ -151,22 +151,22 @@ Apps → Startup instead.
   [GPUI Kit](https://github.com/longbridge/gpui-kit).
 - `crates/haven-fonts`: the bundled D2Coding font, kept apart so that it is compiled only once.
 - `crates/haven-mcp`: an MCP server that lets an AI agent drive a test build of the app
-  ([docs/automation.md](docs/automation.md), in Korean). It is not part of the released app.
+  ([docs/automation.md](docs/automation.md), in Korean). It isn't part of the released app.
 
 ## Feedback and security
 
-This project does not accept outside code contributions. Bug reports and suggestions are welcome
-at contact@cellaxon.com. Please report security problems as described in [SECURITY.md](SECURITY.md).
-What the app does with information is in the [privacy policy](docs/privacy.md).
+This project doesn't accept outside code contributions. Bug reports and suggestions are welcome
+at contact@cellaxon.com. Report security problems as described in [SECURITY.md](SECURITY.md).
+What the app does with information is in the [privacy policy](docs/privacy.md). For help, see the [Haven Desktop page](https://cellaxon.com/products/haven-desktop/).
 Notes for the maintainers on building and testing are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Disclaimer
 
-Haven Desktop is an independent project by CELLAXON Inc. It is not a Microsoft product and is not
+CELLAXON Haven Desktop is an independent project by CELLAXON Inc. It is not a Microsoft product and is not
 endorsed, sponsored or supported by Microsoft. Microsoft, Windows and WSL are trademarks of the
 Microsoft group of companies; this project uses these names only to say what it works with. The app
 does not include or change `wslc` or WSL; it runs the `wslc` command you already have installed.
-Docker is a trademark of Docker, Inc.; Haven Desktop is not affiliated with Docker, Inc. and only runs
+Docker is a trademark of Docker, Inc.; CELLAXON Haven Desktop is not affiliated with Docker, Inc. and only runs
 the Docker Engine you installed in a WSL distribution.
 
 The app can remove containers, images and volumes and overwrite files when you confirm it. It is

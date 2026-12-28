@@ -1,4 +1,4 @@
-# Haven Desktop privacy policy
+# CELLAXON Haven Desktop privacy policy
 
 **English** | [한국어](privacy.ko.md)
 
@@ -10,7 +10,7 @@ WSL distribution. This policy explains what the app does with information.
 
 ## Summary
 
-- The app does not collect personal information and sends nothing to CELLAXON. CELLAXON runs no
+- The app doesn't collect personal information and sends nothing to CELLAXON. CELLAXON runs no
   server for the app, and the app has no analytics, advertising or crash reporting.
 - Everything the app keeps stays on your PC.
 - The app connects to the internet only to do what you ask: check an image registry for updates,
@@ -48,12 +48,12 @@ managed by those tools.
 
 If you contact us about a problem, you may choose to send the copy of the diagnostic log made with
 **Make a copy to send**. That copy masks your user folder, user name and computer name; container
-and image names and paths outside your user folder remain, so please look it over first. We use a
+and image names and paths outside your user folder remain, so look it over first. We use a
 report only to fix the problem and delete it when it is no longer needed.
 
 ## Children
 
-The app is a developer tool and is not directed at children.
+The app is a developer tool and isn't directed at children.
 
 ## Changes
 
@@ -62,4 +62,4 @@ date above.
 
 ## Contact
 
-CELLAXON Inc. — contact@cellaxon.com
+CELLAXON Inc., contact@cellaxon.com

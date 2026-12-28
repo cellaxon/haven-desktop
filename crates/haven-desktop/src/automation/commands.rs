@@ -363,7 +363,7 @@ fn windows(main: AnyWindowHandle, cx: &mut AsyncApp) -> Result<String> {
             format!(
                 "#{ix} {:?} {}x{}{}",
                 if title.is_empty() {
-                    "Haven Desktop".to_string()
+                    "CELLAXON Haven Desktop".to_string()
                 } else {
                     title
                 },

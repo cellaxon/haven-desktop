@@ -659,7 +659,7 @@ fn make_shareable_log(log: Option<PathBuf>, window: &mut Window, cx: &mut App) {
     }
     let out = log.with_file_name(SHARE_LOG_FILE);
     let header = format!(
-        "# Haven Desktop {APP_VERSION} ({}) diagnostic log, shareable copy.",
+        "# CELLAXON Haven Desktop {APP_VERSION} ({}) diagnostic log, shareable copy.",
         settings::channel().label()
     );
     let task = cx.background_executor().spawn({
@@ -684,7 +684,7 @@ fn make_shareable_log(log: Option<PathBuf>, window: &mut Window, cx: &mut App) {
                         cx,
                         tr!(
                             "가린 사본 {SHARE_LOG_FILE}을(를) 만들었습니다. 보내기 전에 한 번 훑어봐 주세요.",
-                            "Made the masked copy {SHARE_LOG_FILE}. Please look it over before sending it."
+                            "Made the masked copy {SHARE_LOG_FILE}. Look it over before sending it."
                         ),
                     );
                     cx.reveal_path(&out);
@@ -968,7 +968,7 @@ impl Render for SystemView {
                 tr("테마", "Theme"),
                 vec![note(
                     tr(
-                        "사이드바 맨 아래의 테마 단추로도 바꿀 수 있습니다.",
+                        "사이드바 맨 아래의 테마 버튼으로도 바꿀 수 있습니다.",
                         "Also available from the theme button at the bottom of the sidebar.",
                     ),
                     muted,
@@ -1098,7 +1098,7 @@ impl Render for SystemView {
         if font_missing {
             font_notes.push(note(
                 tr!(
-                    "설정의 글꼴({current_font})이 이 컴퓨터에 없어 다른 글꼴로 그려질 수 있습니다.",
+                    "설정의 글꼴({current_font})이 이 PC에 없어 다른 글꼴로 그려질 수 있습니다.",
                     "The font {current_font} isn't installed, so another font may be used."
                 ),
                 theme.warning,

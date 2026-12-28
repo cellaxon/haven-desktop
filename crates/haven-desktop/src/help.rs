@@ -287,7 +287,10 @@ pub fn open(topic: Topic, cx: &mut App) {
         ..Default::default()
     };
     let opened = crate::window_frame::open(
-        tr("Haven Desktop 도움말", "Haven Desktop Help"),
+        tr(
+            "CELLAXON Haven Desktop 도움말",
+            "CELLAXON Haven Desktop help",
+        ),
         options,
         cx,
         move |_, cx| cx.new(|_| HelpView::new(topic)),

@@ -8,7 +8,7 @@
 
 ## 일반
 
-- **테마**: 단추를 누르면 테마 메뉴가 열립니다. 왼쪽 사이드바 맨 아래의 **테마** 단추도 같은 메뉴를 엽니다. 단추에는 지금 테마의 색 견본(바탕·강조·실행 색)과 이름이 보입니다.
+- **테마**: 버튼을 누르면 테마 메뉴가 열립니다. 왼쪽 사이드바 맨 아래의 **테마** 버튼도 같은 메뉴를 엽니다. 버튼에는 지금 테마의 색 견본(바탕·강조·실행 색)과 이름이 보입니다.
   - **시스템 설정 따름**: Windows의 라이트·다크 설정에 따라 **기본 라이트** 또는 **기본 다크**를 씁니다. 처음 설치했을 때의 설정입니다.
   - **라이트**: 기본 라이트, GitHub Light, Solarized Light, Catppuccin Latte, Ayu Light
   - **다크**: 기본 다크, GitHub Dark, Solarized Dark, Catppuccin Mocha, One Dark Pro, Dracula, Nord, Tokyo Night, Night Owl, Gruvbox Dark

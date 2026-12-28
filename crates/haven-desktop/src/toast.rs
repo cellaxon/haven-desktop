@@ -294,13 +294,13 @@ mod imp {
         known
     }
 
-    /// 시작 메뉴 바로가기 경로(`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Haven Desktop.lnk`).
+    /// 시작 메뉴 바로가기 경로(`%APPDATA%\Microsoft\Windows\Start Menu\Programs\CELLAXON Haven Desktop.lnk`).
     pub fn shortcut_path() -> Option<std::path::PathBuf> {
         let appdata = std::env::var_os("APPDATA")?;
         Some(
             std::path::PathBuf::from(appdata)
                 .join(r"Microsoft\Windows\Start Menu\Programs")
-                .join("Haven Desktop.lnk"),
+                .join("CELLAXON Haven Desktop.lnk"),
         )
     }
 
@@ -379,7 +379,7 @@ mod imp {
     /// 쓰고, 아이콘은 쓰지 못해도 경고만 한다(아이콘 없이도 알림은 된다).
     pub fn register() -> std::io::Result<()> {
         let key = format!(r"Software\Classes\AppUserModelId\{AUMID}");
-        crate::autostart::write_user_string(&key, "DisplayName", "Haven Desktop")?;
+        crate::autostart::write_user_string(&key, "DisplayName", "CELLAXON Haven Desktop")?;
         let Some(dir) = crate::settings::local_data_dir() else {
             return Ok(());
         };

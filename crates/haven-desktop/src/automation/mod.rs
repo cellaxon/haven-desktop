@@ -259,7 +259,7 @@ pub fn run() {
                 ..Default::default()
             };
             let opened = crate::window_frame::open(
-                "Haven Desktop (automation)",
+                "CELLAXON Haven Desktop (automation)",
                 window_options,
                 cx,
                 move |window, cx| {

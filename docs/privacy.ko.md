@@ -1,4 +1,4 @@
-# Haven Desktop 개인정보 처리방침
+# CELLAXON Haven Desktop 개인정보 처리방침
 
 [English](privacy.md) | **한국어** (영문판이 기준입니다)
 
@@ -58,4 +58,4 @@ Microsoft Store에서 설치하면 이 파일들은 앱 패키지 폴더에 있�
 
 ## 문의
 
-CELLAXON Inc. — contact@cellaxon.com
+CELLAXON Inc., contact@cellaxon.com

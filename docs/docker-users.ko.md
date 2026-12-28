@@ -1,4 +1,4 @@
-# Docker·Podman 사용자를 위한 Haven Desktop 안내
+# Docker·Podman 사용자를 위한 CELLAXON Haven Desktop 안내
 
 Haven Desktop은 Microsoft `wslc`의 창입니다. `wslc` 세션은 Docker와 같은 엔진으로 돌기 때문에,
 Docker나 Podman을 써 봤다면 대부분은 아는 대로 됩니다. 이 문서는 이름이 다른 것, 다르게 동작하는

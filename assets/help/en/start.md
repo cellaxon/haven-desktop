@@ -1,6 +1,6 @@
 # Getting started
 
-Haven Desktop lets you manage **containers** with a few clicks instead of typing commands. Tasks you would normally do at a command prompt become lists and buttons.
+CELLAXON Haven Desktop lets you manage **containers** with a few clicks instead of typing commands. Tasks you would normally do at a command prompt become lists and buttons.
 
 New to containers? Read [Key ideas](help:concepts) first, then start a small web server in [Tutorials](help:tutorial). Ten minutes is enough to get the hang of it.
 

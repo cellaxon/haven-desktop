@@ -1,4 +1,4 @@
-# Haven Desktop for Docker and Podman users
+# CELLAXON Haven Desktop for Docker and Podman users
 
 Haven Desktop is a window for Microsoft's `wslc`. If you know Docker or Podman, most things work the
 way you expect, because a `wslc` session runs a Docker-compatible engine. This page lists what is
@@ -52,7 +52,7 @@ about `wslc`; Docker objects behave like Docker.
 - **Some commands go through the session's Docker engine.** `wslc` has no command for pause,
   processes (`top`), changed files (`diff`), commit, image history or changing limits (`update`).
   Haven Desktop runs these with `wslc system session run docker …`, which works because the
-  session runs a Docker engine. This is not a documented part of `wslc`; if a later version drops
+  session runs a Docker engine. This isn't a documented part of `wslc`; if a later version drops
   it, the app says the feature isn't available.
 
 ## Not there yet, and what to do instead
@@ -70,8 +70,8 @@ about `wslc`; Docker objects behave like Docker.
 
 The session's engine listens on a Unix socket inside the session VM, not on Windows. It is
 reachable from Windows one connection at a time with
-`wslc system session run docker system dial-stdio`, but containers created that way are not
-shown by `wslc list` and their published ports are not forwarded to Windows. So tools that create
+`wslc system session run docker system dial-stdio`, but containers created that way aren't
+shown by `wslc list` and their published ports aren't forwarded to Windows. So tools that create
 containers through the API and then connect to their ports (Testcontainers, Dev Containers) don't
 work through it. Until `wslc` offers a socket, use `wslc` (or Haven Desktop) to run containers and
 connect to their published ports from your tools.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="Haven Desktop">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="CELLAXON Haven Desktop">
   <!-- 로고(logo-light.svg·logo-dark.svg)의 심볼만 떼어 낸 것. 앱 아이콘은 이 그림으로 만든다
        (crates/haven-desktop/resources/make-icon.ps1). 24px 이하는 icon-16.svg를 쓴다. -->
   <defs>

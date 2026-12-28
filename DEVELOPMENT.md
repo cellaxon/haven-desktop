@@ -1,6 +1,6 @@
 # Development guide
 
-Haven Desktop is made by CELLAXON Inc. and released under the [MIT License](LICENSE). This guide is for
+CELLAXON Haven Desktop is made by CELLAXON Inc. and released under the [MIT License](LICENSE). This guide is for
 the people who work on it; the project does not accept outside code contributions. Bug reports and
 suggestions go to contact@cellaxon.com, and security problems through [SECURITY.md](SECURITY.md).
 

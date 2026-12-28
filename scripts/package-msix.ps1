@@ -20,7 +20,7 @@ param(
     [string]$IdentityName = 'CELLAXON.HavenDesktop.Dev',
     [string]$Publisher = 'CN=CELLAXON Inc.',
     [string]$PublisherDisplayName = 'CELLAXON Inc.',
-    [string]$DisplayName = 'Haven Desktop',
+    [string]$DisplayName = 'CELLAXON Haven Desktop',
     [ValidateSet('x64', 'arm64')]
     [string]$Arch = 'x64',
     [switch]$LayoutOnly

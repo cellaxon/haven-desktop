@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Not released yet: this section describes what the first release will contain. Haven Desktop is open
+Not released yet: this section describes what the first release will contain. CELLAXON Haven Desktop is open
 source under the MIT License (see `LICENSE`) and will be distributed through the Microsoft Store. It
 needs Windows 10 2004 or later with WSL and `wslc` 3.0.5 or later; without them it shows a setup
 guide.

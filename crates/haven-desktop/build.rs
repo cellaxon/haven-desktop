@@ -64,12 +64,12 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "CELLAXON Inc."
-            VALUE "FileDescription", "Haven Desktop"
+            VALUE "FileDescription", "CELLAXON Haven Desktop"
             VALUE "FileVersion", "{version}"
             VALUE "InternalName", "haven-desktop"
             VALUE "LegalCopyright", "Copyright (c) 2026 CELLAXON Inc. MIT License."
             VALUE "OriginalFilename", "haven-desktop.exe"
-            VALUE "ProductName", "Haven Desktop"
+            VALUE "ProductName", "CELLAXON Haven Desktop"
             VALUE "ProductVersion", "{version}"
             VALUE "Comments", "Unofficial desktop app for the wslc CLI. Not affiliated with Microsoft."
         END

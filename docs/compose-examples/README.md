@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-Small Compose files to start from. Bring one up with **Containers → Compose** in Haven Desktop, or
+Small Compose files to start from. Bring one up with **Containers → Compose** in CELLAXON Haven Desktop, or
 pick the file again from the project's row to bring it up after a change. They only use keys that
 Haven Desktop supports with `wslc`, so the preview shows no warnings; the same files also work with
 `docker compose` when you bring them up in a Docker engine.
@@ -16,5 +16,5 @@ Haven Desktop supports with `wslc`, so the preview shows no warnings; the same f
 Before bringing up `postgres.yaml` or `web-db.yaml`, copy [.env.example](.env.example) to `.env` in
 the same folder and set your own password. Keep `.env` out of version control.
 
-Ports are published on `127.0.0.1` only, so nothing is reachable from other computers. Taking a
+Ports are published on `127.0.0.1` only, so nothing is reachable from other PCs. Taking a
 project down keeps its named volumes (your data) unless you choose to remove volumes.

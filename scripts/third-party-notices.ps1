@@ -79,7 +79,7 @@ $line = '=' * 78
 $sb = New-Object System.Text.StringBuilder
 function W([string]$s = '') { [void]$sb.AppendLine($s) }
 
-W 'Haven Desktop - third-party notices'
+W 'CELLAXON Haven Desktop - third-party notices'
 W "Target: $Target. Generated from Cargo.lock by scripts/third-party-notices.ps1; do not edit by hand."
 W ''
 W "This software includes the following $($thirdParty.Count) third-party components."

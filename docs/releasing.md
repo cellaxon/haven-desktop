@@ -1,6 +1,6 @@
 # Making a release
 
-Releases are built on a developer's Windows machine with `scripts/release.ps1`; GitHub Actions is
+Releases are built on a developer's Windows PC with `scripts/release.ps1`; GitHub Actions is
 not used. Users get the app from the Microsoft Store. The zip build is unsigned and only for use inside the
 team; it is not published.
 
